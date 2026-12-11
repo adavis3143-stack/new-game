@@ -3,83 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080912" />
-    <title>RE:TRACE — Memory Arena</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23080912%22/><path d=%22M25 75V25h50v12H37v12h30v12H37v14z%22 fill=%22%2358f4ff%22/></svg>" />
+    <meta name="theme-color" content="#101c29" />
+    <title>LANTERNWAKE — A quiet world, waiting to sing</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main id="game-shell">
-      <canvas id="game" width="1280" height="720" aria-label="RE:TRACE game"></canvas>
+      <canvas id="game" width="1280" height="720" aria-label="Lanternwake exploration game"></canvas>
 
-      <section id="hud" class="hidden" aria-live="polite">
-        <div class="top-left">
-          <div class="brand">RE<span>:</span>TRACE</div>
-          <div class="health-row">
-            <span class="health-icon">+</span>
-            <div class="bar"><div id="health-fill"></div></div>
-            <span id="health-value">100</span>
-          </div>
+      <header id="hud" class="hidden">
+        <div class="hud-left">
+          <div class="game-mark">LANTERN<span>WAKE</span></div>
+          <div id="health" aria-label="Health"></div>
+          <div id="ability-list"></div>
         </div>
-        <div class="top-center">
-          <span id="level-label">LEVEL 1</span>
-          <div class="bar xp"><div id="xp-fill"></div></div>
+        <div class="hud-center">
+          <div id="region-name">THE SALT-MEADOW</div>
+          <div id="region-subtitle">THE WESTERN SHORE</div>
         </div>
-        <div class="top-right">
-          <div id="timer">05:00</div>
-          <div id="enemy-count">THREAT 0</div>
+        <div class="hud-right">
+          <button id="map-button" class="icon-button" aria-label="Open map">MAP <kbd>M</kbd></button>
+          <div id="map-strip" aria-label="World progress"></div>
         </div>
-      </section>
+      </header>
 
-      <section id="rewind-ui" class="hidden">
-        <span>REWIND</span>
-        <div id="rewind-pips"></div>
-      </section>
+      <div id="prompt" class="hidden"></div>
+      <div id="boss-hud" class="hidden">
+        <div id="boss-name"></div>
+        <div class="boss-bar"><div id="boss-health"></div></div>
+      </div>
 
       <section id="overlay" class="overlay">
-        <div id="menu-card" class="panel">
-          <div class="eyebrow">MEMORY RECOVERY // BUILD 0.1</div>
-          <h1>RE<span>:</span>TRACE</h1>
-          <p class="tagline">Die forward. <strong>Live backward.</strong></p>
-          <div class="features">
-            <div><b>01</b><span>Defy death with<br />time rewind</span></div>
-            <div><b>02</b><span>Survive endless<br />memory storms</span></div>
-            <div><b>03</b><span>Build impossible<br />weapon synergies</span></div>
-          </div>
-          <button id="start-button" class="primary">ENTER THE TRACE</button>
-          <div class="controls">
-            <span><kbd>WASD</kbd> Move</span>
-            <span><kbd>MOUSE</kbd> Aim / fire</span>
-            <span><kbd>SHIFT</kbd> Rewind</span>
-            <span><kbd>ESC</kbd> Pause</span>
-          </div>
+        <div id="title-card" class="panel title-panel">
+          <div class="eyebrow">A HAND-DRAWN EXPLORATION ADVENTURE</div>
+          <h1>LANTERN<span>WAKE</span></h1>
+          <p class="subtitle">The sea has forgotten the moon.<br />Morrow carries one last light.</p>
+          <div class="title-art"><span class="moon"></span><span class="horizon"></span><span class="title-lantern">✦</span></div>
+          <button id="start-button" class="primary">BEGIN THE JOURNEY</button>
+          <div class="title-note">EXPLORE · LISTEN · FIND YOUR WAY HOME</div>
         </div>
 
-        <div id="upgrade-card" class="panel hidden">
-          <div class="eyebrow">MEMORY FRAGMENT ACQUIRED</div>
-          <h2>CHOOSE AN AUGMENT</h2>
-          <div id="upgrade-options"></div>
+        <div id="dialogue-card" class="dialogue hidden">
+          <div class="speaker-row"><span id="speaker-mark">✦</span><strong id="speaker"></strong></div>
+          <p id="dialogue-text"></p>
+          <div class="dialogue-next">PRESS <kbd>E</kbd> TO LISTEN</div>
         </div>
 
-        <div id="pause-card" class="panel hidden">
-          <div class="eyebrow">TRACE SUSPENDED</div>
+        <div id="map-card" class="panel map-panel hidden">
+          <div class="eyebrow">CHART OF THE FORGOTTEN COAST</div>
+          <h2>THE SLEEPING SEA</h2>
+          <div id="full-map"></div>
+          <p>Four regions. Four old songs. One light still moving.</p>
+          <button id="close-map" class="secondary">RETURN TO THE SHORE <kbd>M</kbd></button>
+        </div>
+
+        <div id="pause-card" class="panel pause-panel hidden">
+          <div class="eyebrow">THE TIDE HOLDS ITS BREATH</div>
           <h2>PAUSED</h2>
-          <button id="resume-button" class="primary">RESUME</button>
-          <button id="restart-button" class="secondary">RESTART RUN</button>
+          <button id="resume-button" class="primary">RETURN TO THE WORLD</button>
         </div>
 
-        <div id="end-card" class="panel hidden">
-          <div id="end-eyebrow" class="eyebrow">TRACE TERMINATED</div>
-          <h2 id="end-title">SIGNAL LOST</h2>
-          <div class="stats">
-            <div><span id="stat-time">00:00</span><small>TIME</small></div>
-            <div><span id="stat-kills">0</span><small>ERASED</small></div>
-            <div><span id="stat-level">1</span><small>LEVEL</small></div>
-          </div>
-          <button id="again-button" class="primary">ENTER AGAIN</button>
+        <div id="ending-card" class="panel ending-panel hidden">
+          <div class="eyebrow">THE LAST NOTE RETURNS</div>
+          <h2>THE MOON REMEMBERS</h2>
+          <p>The tide begins to move. Somewhere, a window opens.<br />Lilt's song was never a prison. Morrow carries it into morning.</p>
+          <button id="again-button" class="primary">WALK THE SHORE AGAIN</button>
         </div>
       </section>
+
+      <aside id="quest-note" class="hidden">
+        <span class="note-icon">✧</span>
+        <div><small>YOUR THREAD</small><p id="quest-text">Find the first bell.</p></div>
+      </aside>
+      <div id="toast" class="hidden"></div>
     </main>
-    <script src="game.js"></script>
+    <script src="lanternwake.js"></script>
   </body>
 </html>

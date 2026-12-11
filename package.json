@@ -1,9 +1,9 @@
 {
-  "name": "retrace-memory-arena",
+  "name": "lanternwake",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "start": "python3 -m http.server 4173",
-    "check": "node --check game.js"
+    "check": "node --check lanternwake.js"
   }
 }
