@@ -4,7 +4,8 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const W = canvas.width;
 const H = canvas.height;
-const WORLD_W = 9600;
+const REGION_WIDTH = 4800;
+const WORLD_W = REGION_WIDTH * 8;
 const GROUND = 622;
 const keys = Object.create(null);
 const pressed = new Set();
@@ -40,43 +41,70 @@ const regions = [
   { name: "THE SALT-MEADOW", subtitle: "THE WESTERN SHORE", sky: ["#7da7a3", "#bed0bd", "#e7d3a8"], far: "#557a79", near: "#385d60", ground: "#233f47", light: "#edce8f", flower: "#e5aa88" },
   { name: "GLASSROOT WOOD", subtitle: "WHERE THE TREES KEEP SECRETS", sky: ["#344f57", "#70877b", "#c5b98b"], far: "#405d59", near: "#304c4d", ground: "#213b3d", light: "#d8d69c", flower: "#c89bba" },
   { name: "THE DROWNED ARCHIVE", subtitle: "A LIBRARY BENEATH THE TIDE", sky: ["#263b53", "#647585", "#9eb3aa"], far: "#374c60", near: "#283e50", ground: "#1d3140", light: "#a9d8dc", flower: "#d3b881" },
+  { name: "THISTLEDOWN CANOPY", subtitle: "A FOREST ABOVE THE CLOUDS", sky: ["#526a68", "#96a890", "#e4d3a2"], far: "#586c61", near: "#354f49", ground: "#253f3c", light: "#f0d99c", flower: "#d99cae" },
+  { name: "THE STARFALL SCAR", subtitle: "WHERE THE NIGHT LEFT ITS SHARDS", sky: ["#343e5c", "#747c9c", "#c4afaa"], far: "#4b526d", near: "#343d59", ground: "#222d44", light: "#b9d4eb", flower: "#e4a9a0" },
+  { name: "MIRROR FEN", subtitle: "THE WATER THAT REMEMBERS FACES", sky: ["#354e53", "#7d9990", "#c8c8a9"], far: "#415e5b", near: "#2c4a4b", ground: "#1d383d", light: "#c2e0c3", flower: "#ccb0d8" },
+  { name: "THE QUIET CATHEDRAL", subtitle: "A PLACE BUILT TO HOLD A BREATH", sky: ["#38374d", "#79748e", "#c7a6a4"], far: "#504b66", near: "#39384f", ground: "#25283c", light: "#e3d3b4", flower: "#bd9eb6" },
   { name: "THE MOON-MILL", subtitle: "THE ENGINE THAT STOLE THE NIGHT", sky: ["#3c344d", "#8b6975", "#d0a783"], far: "#57475e", near: "#40354f", ground: "#282a3e", light: "#f1d290", flower: "#f0a77e" },
 ];
 
-const regionBounds = [0, 2400, 4800, 7200, WORLD_W];
+const regionBounds = Array.from({ length: regions.length + 1 }, (_, index) => index * REGION_WIDTH);
 const bosses = [
-  { x: 2080, name: "THE SAND-SWORN", title: "Keeper of the First Note", hue: "#d4a47b", shape: "shell", unlock: "TIDE STEP", ability: "dash" },
-  { x: 4480, name: "THE VELVET GALE", title: "The Wind That Would Not Leave", hue: "#c5a8d7", shape: "moth", unlock: "LUMEN LEAP", ability: "double" },
-  { x: 6880, name: "THE BELL-EATER", title: "A Choir With No Voices", hue: "#8fc6c9", shape: "bell", unlock: "HUSH PULSE", ability: "pulse" },
-  { x: 9280, name: "THE QUIET KING", title: "Last Light of the Moon-Mill", hue: "#e9c77f", shape: "crown", unlock: "THE LAST NOTE", ability: "ending" },
+  { x: 4300, name: "THE SAND-SWORN", title: "Keeper of the First Note", hue: "#d4a47b", shape: "shell", unlock: "TIDE STEP", ability: "dash" },
+  { x: 9100, name: "THE VELVET GALE", title: "The Wind That Would Not Leave", hue: "#c5a8d7", shape: "moth", unlock: "LUMEN LEAP", ability: "double" },
+  { x: 13900, name: "THE BELL-EATER", title: "A Choir With No Voices", hue: "#8fc6c9", shape: "bell", unlock: "HUSH PULSE", ability: "pulse" },
+  { x: 18700, name: "THE ROOTBOUND MASON", title: "Gardener of the High Road", hue: "#a9bd83", shape: "roots", unlock: "WALL BLOOM", ability: "wall" },
+  { x: 23500, name: "THE GLASS WHALE", title: "Dreamer Beneath the Falling Stars", hue: "#9bc6df", shape: "whale", unlock: "MOONHOOK", ability: "hook" },
+  { x: 28300, name: "THE PALE CARTOGRAPHER", title: "Who Drew the World Too Small", hue: "#d7b7cc", shape: "chart", unlock: "LANTERN VEIL", ability: "veil" },
+  { x: 33100, name: "THE GLOAM MATRON", title: "Keeper of Unsent Letters", hue: "#c9a1a1", shape: "matron", unlock: "REFRAIN", ability: "refrain" },
+  { x: 37900, name: "THE QUIET KING", title: "Last Light of the Moon-Mill", hue: "#e9c77f", shape: "crown", unlock: "THE LAST NOTE", ability: "ending" },
 ];
 
 const platforms = [];
 const spikes = [];
+const wallSurfaces = [];
+const hookAnchors = [
+  { x: 24060, y: 380 }, { x: 24810, y: 285 }, { x: 25520, y: 355 },
+  { x: 27370, y: 300 }, { x: 28150, y: 355 }, { x: 28930, y: 295 },
+  { x: 31510, y: 360 }, { x: 32320, y: 315 }, { x: 33020, y: 275 },
+  { x: 35010, y: 360 }, { x: 36420, y: 315 }, { x: 37620, y: 275 },
+];
 const scenery = [];
 const collectibles = [
   { x: 1010, y: 440, taken: false, note: "The first note: a tide counting time against the stones." },
-  { x: 3270, y: 388, taken: false, note: "The second note: leaves remembering a wind that is gone." },
-  { x: 5660, y: 388, taken: false, note: "The third note: a lullaby, kept dry beneath the sea." },
-  { x: 8040, y: 425, taken: false, note: "The last note: the moon speaking to the water." },
+  { x: 6970, y: 388, taken: false, note: "The second note: leaves remembering a wind that is gone." },
+  { x: 11660, y: 388, taken: false, note: "The third note: a lullaby, kept dry beneath the sea." },
+  { x: 16470, y: 425, taken: false, note: "A letter from the canopy: 'The roots know another way up.'" },
+  { x: 21210, y: 398, taken: false, note: "A shard from the starfall: the whale dreamed the sky into being." },
+  { x: 26020, y: 248, taken: false, note: "A mirror-scrap: Morrow's flame has a face, after all." },
+  { x: 30820, y: 330, taken: false, note: "A folded letter: the Matron never sent her goodbyes." },
+  { x: 35620, y: 390, taken: false, note: "The last note: the moon speaking to the water." },
 ];
 
 [
-  [[280, 520, 160], [535, 458, 130], [840, 492, 170], [1170, 415, 150], [1490, 505, 170], [1780, 432, 150]],
-  [[250, 520, 170], [555, 455, 145], [880, 398, 145], [1160, 482, 180], [1505, 420, 160], [1785, 510, 170]],
-  [[260, 500, 160], [570, 420, 160], [900, 478, 180], [1210, 398, 170], [1510, 478, 150], [1780, 420, 170]],
-  [[240, 512, 165], [535, 440, 150], [850, 375, 155], [1170, 475, 170], [1500, 410, 170], [1800, 495, 165]],
+  [[280, 520, 160], [535, 458, 130], [840, 492, 170], [1170, 415, 150], [1490, 505, 170], [1780, 432, 150], [2150, 510, 165], [2460, 445, 150], [2770, 385, 175], [3090, 475, 160], [3450, 415, 170], [3820, 490, 165], [4070, 435, 170]],
+  [[250, 520, 170], [555, 455, 145], [880, 398, 145], [1160, 482, 180], [1505, 420, 160], [1785, 510, 170], [2150, 430, 160], [2470, 500, 175], [2790, 420, 165], [3120, 375, 180], [3500, 475, 175], [3840, 420, 160], [4090, 500, 170]],
+  [[260, 500, 160], [570, 420, 160], [900, 478, 180], [1210, 398, 170], [1510, 478, 150], [1780, 420, 170], [2140, 485, 170], [2460, 400, 170], [2780, 470, 180], [3110, 365, 165], [3460, 465, 170], [3790, 405, 180], [4090, 485, 170]],
+  [[240, 512, 165], [535, 440, 150], [850, 375, 155], [1170, 475, 170], [1500, 410, 170], [1800, 495, 165], [2160, 440, 170], [2480, 380, 160], [2810, 490, 180], [3140, 405, 170], [3490, 470, 160], [3820, 390, 175], [4100, 480, 165]],
+  [[250, 525, 175], [590, 445, 160], [920, 390, 175], [1240, 485, 175], [1540, 415, 165], [1810, 500, 175], [2160, 430, 175], [2480, 490, 165], [2810, 380, 170], [3140, 455, 175], [3500, 395, 180], [3820, 475, 170], [4100, 420, 165]],
+  [[245, 500, 175], [560, 420, 165], [900, 465, 180], [1220, 380, 165], [1510, 470, 175], [1790, 405, 180], [2160, 480, 180], [2480, 415, 160], [2810, 470, 175], [3140, 375, 175], [3490, 475, 170], [3820, 395, 165], [4100, 490, 170]],
+  [[240, 525, 160], [540, 450, 160], [845, 400, 180], [1170, 490, 170], [1480, 420, 160], [1780, 485, 175], [2160, 425, 170], [2480, 490, 170], [2810, 390, 180], [3140, 460, 160], [3500, 400, 175], [3820, 475, 175], [4100, 420, 170]],
+  [[250, 510, 170], [570, 430, 155], [900, 375, 170], [1210, 465, 175], [1510, 400, 180], [1800, 480, 170], [2160, 420, 165], [2480, 480, 170], [2810, 380, 170], [3140, 465, 180], [3500, 400, 175], [3820, 470, 175], [4100, 420, 180]],
 ].forEach((list, regionIndex) => {
-  const offset = regionIndex * 2400;
+  const offset = regionIndex * REGION_WIDTH;
   list.forEach(([x, y, w]) => platforms.push({ x: x + offset, y, w, h: 22 }));
+  wallSurfaces.push(
+    { x: offset + 760, top: 338, bottom: GROUND },
+    { x: offset + 1660, top: 305, bottom: GROUND },
+    { x: offset + 2860, top: 325, bottom: GROUND },
+    { x: offset + 3660, top: 300, bottom: GROUND },
+  );
 });
 
-[
-  [690, 760], [1390, 1450], [1725, 1770],
-  [2640, 2700], [3470, 3540], [4050, 4110],
-  [5070, 5140], [5900, 5960], [6500, 6560],
-  [7480, 7540], [8320, 8370], [8860, 8920],
-].forEach(([x1, x2]) => spikes.push({ x1, x2 }));
+for (let region = 0; region < regions.length; region++) {
+  const offset = region * REGION_WIDTH;
+  [690, 1390, 1725, 2580, 3310, 4020].forEach(x => spikes.push({ x1: offset + x, x2: offset + x + 65 }));
+}
 
 for (let x = 130; x < WORLD_W; x += 95) {
   const seed = Math.sin(x * 12.9898) * 43758.5453;
@@ -88,24 +116,40 @@ const npcs = [
   { x: 340, name: "NERAL", mark: "◉", lines: [
     "Morrow? The last harbor-lantern. I wondered if your little flame had gone out.",
     "I'm Neral. I keep the old road's stories, though the road itself has gone quiet.",
-    "The wardens took the moon's four notes. They don't remember why. Follow them east.",
+    "The wardens took the moon's eight notes. They don't remember why. Follow them east.",
   ] },
-  { x: 1110, name: "PIP THE FERRYMAN", mark: "⌁", lines: [
+  { x: 2110, name: "PIP THE FERRYMAN", mark: "⌁", lines: [
     "No boats today. The sea won't rise, and the moon won't answer.",
     "I ferried the King's daughter, Lilt, on her last night. The bell called her home. If you hear it, tell it Pip is still waiting.",
   ] },
-  { x: 2740, name: "MOSS", mark: "❋", lines: [
+  { x: 5140, name: "MOSS", mark: "❋", lines: [
     "The trees sing through their roots. Lately, every song ends at the same missing note.",
     "I planted a whole grove for the moon once. Only this stubborn sprout came back.",
     "The King stopped the tide after Lilt was gone. He thought still water could keep a memory safe.",
     "Take the high path, Morrow. The wind has forgotten how to lift you.",
   ] },
-  { x: 5180, name: "SISTER INK", mark: "✧", lines: [
+  { x: 10020, name: "SISTER INK", mark: "✧", lines: [
     "Welcome to the Archive. Please return any memories you borrow.",
     "There used to be a bedtime song here. I keep the words; perhaps you can find its voice.",
     "A memory held too tightly becomes a locked room. The King has been alone in his for years.",
   ] },
-  { x: 7540, name: "OLD TICK", mark: "◷", lines: [
+  { x: 14660, name: "THIMBLE", mark: "✿", lines: [
+    "I used to weave nests for the little cloud-moths. Now the wind forgets where to carry them.",
+    "The Mason built a stairway into the canopy. It grows if you ask it kindly.",
+  ] },
+  { x: 19500, name: "FERRY OF ASH", mark: "⌁", lines: [
+    "I carry fallen stars back to the sky. This one has been dreaming for a hundred years.",
+    "The Glass Whale swallowed a whole constellation to keep one small night warm.",
+  ] },
+  { x: 24260, name: "SABLE", mark: "◌", lines: [
+    "Don't trust the reflections. One of them has been waving at me for three days.",
+    "The Cartographer erased the paths home. The hook points to places the map forgot.",
+  ] },
+  { x: 29070, name: "LYRIC", mark: "♫", lines: [
+    "Every room here is full of letters no one sent.",
+    "The Gloam Matron kept all her goodbyes. I think she wanted someone to ask.",
+  ] },
+  { x: 33900, name: "OLD TICK", mark: "◷", lines: [
     "I have wound this mill every night for one hundred years.",
     "No moon. No tide. No reason to turn. Still, the gears ask me to try.",
     "If you reach the top, ask the King what he was afraid to hear.",
@@ -113,11 +157,13 @@ const npcs = [
 ];
 
 const mobSeeds = [];
-for (let region = 0; region < 4; region++) {
-  const base = region * 2400;
+for (let region = 0; region < regions.length; region++) {
+  const base = region * REGION_WIDTH;
   mobSeeds.push(
     { x: base + 720, min: base + 620, max: base + 860, color: regions[region].flower, kind: "skitter" },
     { x: base + 1480, min: base + 1390, max: base + 1650, color: regions[region].light, kind: "wisp" },
+    { x: base + 2570, min: base + 2460, max: base + 2770, color: regions[region].flower, kind: "skitter" },
+    { x: base + 3520, min: base + 3410, max: base + 3720, color: regions[region].light, kind: "wisp" },
   );
 }
 
@@ -125,6 +171,7 @@ let state = "title";
 let lastTime = 0;
 let elapsed = 0;
 let camera = { x: 0, y: 0 };
+let shownRegion = 0;
 let player;
 let mobs = [];
 let particles = [];
@@ -143,6 +190,7 @@ let musicTimer = null;
 let audio = null;
 let songBeat = 0;
 let bossMusic = false;
+let musicRegion = -1;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const rand = (min, max) => Math.random() * (max - min) + min;
@@ -153,9 +201,10 @@ function createPlayer() {
     x: 125, y: GROUND, vx: 0, vy: 0, w: 26, h: 47,
     facing: 1, grounded: true, coyote: 0, jumpBuffer: 0,
     airJumps: 0, hp: 5, maxHp: 5, invulnerable: 0,
-    dash: false, dashTime: 0, dashCooldown: 0,
+    dash: false, dashTime: 0, dashCooldown: 0, hookCooldown: 0,
+    hookTarget: null, hookTime: 0, veilTime: 0, veilCooldown: 0, climbing: false,
     attackTime: 0, attackHit: false, pulseTime: 0,
-    abilities: { dash: false, double: false, pulse: false },
+    abilities: { dash: false, double: false, pulse: false, wall: false, hook: false, veil: false, refrain: false },
     checkpoint: 125, glow: 0,
   };
 }
@@ -164,6 +213,7 @@ function resetWorld() {
   state = "playing";
   elapsed = 0;
   stage = 0;
+  shownRegion = 0;
   collectedNotes = 0;
   boss = null;
   mobs = mobSeeds.map((seed, index) => ({ ...seed, y: GROUND, hp: 2, alive: true, phase: index * 1.7 }));
@@ -193,8 +243,11 @@ function updateQuest() {
     "Find the wardens. Bring the stolen songs home.",
     "Tide Step found. Climb into Glassroot Wood.",
     "Lumen Leap found. The drowned Archive waits.",
-    "Hush Pulse found. Follow the gears to the Moon-Mill.",
-    "Face the Quiet King. Let the last note be heard.",
+    "Hush Pulse found. Find the path into Thistledown Canopy.",
+    "Wall Bloom found. Follow the falling stars.",
+    "Moonhook found. The Mirror Fen has no true reflection.",
+    "Lantern Veil found. Carry the lost letters to the Cathedral.",
+    "Refrain found. Face the Quiet King. Let the last note be heard.",
   ];
   ui.quest.textContent = quests[Math.min(stage, quests.length - 1)];
 }
@@ -209,11 +262,41 @@ function updateHealth() {
   }
 }
 
+function drawHookAnchors(region) {
+  hookAnchors.forEach((anchor, index) => {
+    if (anchor.x < camera.x - 35 || anchor.x > camera.x + W + 35) return;
+    const pulse = 0.7 + Math.sin(performance.now() * 0.003 + index) * 0.18;
+    ctx.save();
+    ctx.translate(anchor.x, anchor.y);
+    ctx.rotate(performance.now() * 0.0007);
+    ctx.globalAlpha = pulse;
+    ctx.strokeStyle = region.light;
+    ctx.lineWidth = 2;
+    ctx.shadowColor = region.light;
+    ctx.shadowBlur = 17;
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.lineTo(9, 0);
+    ctx.lineTo(0, 12);
+    ctx.lineTo(-9, 0);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 17, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
 function updateAbilities() {
   const icons = [
     { id: "dash", icon: "↠", label: "Tide Step (K)" },
     { id: "double", icon: "↑", label: "Lumen Leap (Space in air)" },
     { id: "pulse", icon: "✧", label: "Hush Pulse (Q)" },
+    { id: "wall", icon: "⌁", label: "Wall Bloom (hold Up at a wall)" },
+    { id: "hook", icon: "⌖", label: "Moonhook (L)" },
+    { id: "veil", icon: "◉", label: "Lantern Veil (R)" },
+    { id: "refrain", icon: "♥", label: "Refrain (extra heart)" },
   ];
   ui.abilities.innerHTML = "";
   icons.forEach(item => {
@@ -237,7 +320,7 @@ function showToast(message, duration = 3.2) {
 }
 
 function currentRegionIndex(x = player.x) {
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < regions.length; i++) {
     if (x < regionBounds[i + 1]) return i;
   }
   return 3;
@@ -250,7 +333,7 @@ function openMap() {
   regions.forEach((region, index) => {
     const section = document.createElement("div");
     section.className = `map-region${player.x >= regionBounds[index] ? " visited" : ""}`;
-    section.innerHTML = `${region.name.replace("THE ", "")}<small>${stage > index ? "SONG RESTORED" : "UNCHARTED SONG"}</small>`;
+    section.innerHTML = `<span>${region.name.replace("THE ", "")}</span><small>${stage > index ? "SONG RESTORED" : "UNCHARTED SONG"}</small>`;
     ui.fullMap.appendChild(section);
   });
   ui.overlay.classList.remove("hidden");
@@ -336,13 +419,16 @@ function playTone(frequency, duration, volume, type = "sine", delay = 0) {
   oscillator.stop(start + duration + 0.03);
 }
 
-function setBossMusic(active) {
-  if (bossMusic === active && musicTimer) return;
+function setBossMusic(active, regionIndex = currentRegionIndex()) {
+  if (bossMusic === active && (active || musicRegion === regionIndex) && musicTimer) return;
   bossMusic = active;
+  musicRegion = regionIndex;
   if (musicTimer) clearInterval(musicTimer);
   if (!audio || state === "title") return;
   songBeat = 0;
-  const ambient = [196, 293.66, 220, 329.63, 174.61, 261.63, 220, 293.66];
+  const roots = [196, 174.61, 220, 246.94, 164.81, 185, 233.08, 261.63];
+  const root = roots[regionIndex] || roots[0];
+  const ambient = [1, 1.5, 1.25, 1.68, 0.9, 1.34, 1.25, 1.5].map(multiplier => root * multiplier);
   const battle = [146.83, 146.83, 220, 174.61, 146.83, 261.63, 220, 164.81];
   const motif = active ? battle : ambient;
   const beatLength = active ? 360 : 1160;
@@ -369,8 +455,8 @@ function beginBoss(index) {
     ...data,
     index,
     y: GROUND,
-    hp: index === 3 ? 11 : 8,
-    maxHp: index === 3 ? 11 : 8,
+    hp: index === bosses.length - 1 ? 14 : 8 + Math.floor(index / 2),
+    maxHp: index === bosses.length - 1 ? 14 : 8 + Math.floor(index / 2),
     state: "approach",
     timer: 1.2,
     attack: 0,
@@ -403,7 +489,12 @@ function defeatBoss() {
   }
 
   stage++;
-  player.abilities[data.ability] = true;
+  if (data.ability === "refrain") {
+    player.maxHp++;
+    player.hp++;
+  } else {
+    player.abilities[data.ability] = true;
+  }
   player.checkpoint = Math.min(WORLD_W - 180, defeatedX + 400);
   player.x = player.checkpoint;
   player.y = GROUND;
@@ -443,15 +534,50 @@ function performAttack() {
 
 function useDash() {
   if (!player.abilities.dash || player.dashCooldown > 0 || state !== "playing") return;
+  player.hookTarget = null;
   player.dash = true;
   player.dashTime = 0.18;
   player.dashCooldown = 0.95;
   player.vx = player.facing * 760;
   player.vy = 0;
   player.invulnerable = Math.max(player.invulnerable, 0.22);
+  player.hookTarget = null;
   for (let i = 0; i < 7; i++) {
     particles.push({ x: player.x, y: player.y - 23, vx: -player.facing * rand(70, 260), vy: rand(-70, 70), life: rand(0.18, 0.42), color: "#f3d695", r: rand(2, 5) });
   }
+}
+
+function useHook() {
+  if (!player.abilities.hook || player.hookCooldown > 0 || state !== "playing") return;
+  const anchor = hookAnchors
+    .map(item => ({ ...item, distance: Math.hypot(item.x - player.x, item.y + 24 - player.y) }))
+    .filter(item => item.distance < 540)
+    .sort((a, b) => a.distance - b.distance)[0];
+  if (!anchor) {
+    showToast("No moon-anchor answers from here.", 1.7);
+    return;
+  }
+  const dx = anchor.x - player.x;
+  const dy = anchor.y + 24 - player.y;
+  const angle = Math.atan2(dy, dx);
+  player.facing = dx >= 0 ? 1 : -1;
+  player.dash = true;
+  player.dashTime = 0.36;
+  player.hookTime = 0.36;
+  player.hookTarget = anchor;
+  player.hookCooldown = 1.1;
+  player.vx = Math.cos(angle) * 820;
+  player.vy = Math.sin(angle) * 820;
+  player.invulnerable = Math.max(player.invulnerable, 0.16);
+  playTone(261.63, 0.32, 0.045, "triangle");
+}
+
+function useVeil() {
+  if (!player.abilities.veil || player.veilCooldown > 0 || state !== "playing") return;
+  player.veilTime = 1.65;
+  player.veilCooldown = 8;
+  playTone(659.25, 0.32, 0.04, "sine");
+  burst(player.x, player.y - 22, "#e0e9d8", 18);
 }
 
 function usePulse() {
@@ -499,6 +625,9 @@ function update(dt) {
   player.invulnerable = Math.max(0, player.invulnerable - dt);
   player.attackTime = Math.max(0, player.attackTime - dt);
   player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+  player.hookCooldown = Math.max(0, player.hookCooldown - dt);
+  player.veilTime = Math.max(0, player.veilTime - dt);
+  player.veilCooldown = Math.max(0, player.veilCooldown - dt);
   attackCooldown = Math.max(0, attackCooldown - dt);
   pulseCooldown = Math.max(0, pulseCooldown - dt);
   if (player.pulseTime > 0) player.pulseTime -= dt;
@@ -537,12 +666,27 @@ function update(dt) {
 
   if (!player.grounded && !player.dash) player.vy = Math.min(780, player.vy + 1720 * dt);
   const oldY = player.y;
+  const oldX = player.x;
   player.x += player.vx * dt;
   player.y += player.vy * dt;
   player.dashTime -= dt;
   if (player.dash && player.dashTime <= 0) {
     player.dash = false;
+    player.hookTime = 0;
+    player.hookTarget = null;
     player.vx = player.facing * 120;
+  }
+
+  for (const wall of wallSurfaces) {
+    if (!player.abilities.wall) continue;
+    if (player.y < wall.top || player.y > wall.bottom) continue;
+    if (oldX + 13 <= wall.x && player.x + 13 > wall.x) {
+      player.x = wall.x - 13;
+      player.vx = 0;
+    } else if (oldX - 13 >= wall.x && player.x - 13 < wall.x) {
+      player.x = wall.x + 13;
+      player.vx = 0;
+    }
   }
 
   let landed = false;
@@ -558,6 +702,22 @@ function update(dt) {
     player.y = GROUND;
     player.vy = 0;
     landed = true;
+  }
+  player.climbing = false;
+  if (player.abilities.wall && (keys.KeyW || keys.ArrowUp)) {
+    const surface = wallSurfaces.find(wall =>
+      Math.abs(player.x - wall.x) <= 16 &&
+      player.y > wall.top &&
+      player.y <= wall.bottom
+    );
+    if (surface) {
+      player.x = player.x < surface.x ? surface.x - 13 : surface.x + 13;
+      player.y = Math.max(surface.top + 24, player.y - 245 * dt);
+      player.vy = 0;
+      player.airJumps = 0;
+      player.climbing = true;
+      landed = false;
+    }
   }
   if (landed) {
     player.grounded = true;
@@ -608,6 +768,11 @@ function update(dt) {
 
   const regionIndex = currentRegionIndex();
   const region = regions[regionIndex];
+  if (regionIndex !== shownRegion) {
+    shownRegion = regionIndex;
+    showToast(`${region.name} — ${region.subtitle}`, 3);
+    if (!boss) setBossMusic(false, regionIndex);
+  }
   ui.region.textContent = region.name;
   ui.regionSub.textContent = region.subtitle;
   ui.prompt.classList.toggle("hidden", !findNearbyObject());
@@ -628,8 +793,8 @@ function updateBoss(dt) {
     boss.x += direction * (boss.index === 3 ? 62 : 46) * dt;
     if (Math.abs(player.x - boss.x) < 285) {
       boss.state = "tell";
-      boss.timer = boss.index === 3 ? 0.62 : 0.78;
-      boss.attack = boss.phase % 3;
+      boss.timer = boss.index === bosses.length - 1 ? 0.58 : 0.78;
+      boss.attack = boss.phase % (boss.index >= 4 ? 4 : 3);
     }
   } else if (boss.state === "tell" && boss.timer <= 0) {
     boss.state = "strike";
@@ -642,10 +807,14 @@ function updateBoss(dt) {
       for (let i = -1; i <= 1; i++) {
         shockwaves.push({ x: boss.x + i * 58, y: GROUND - 14, vx: i === 0 ? boss.direction * 330 : i * 270, radius: 25, life: 2.1, color: boss.hue, damaging: true });
       }
-    } else {
+    } else if (boss.attack === 2) {
       const direction = player.x > boss.x ? 1 : -1;
       boss.x += direction * 105;
       if (Math.abs(player.x - boss.x) < 125) hurtPlayer(1);
+    } else {
+      for (const direction of [-1, 1]) {
+        shockwaves.push({ x: boss.x, y: GROUND - 14, vx: direction * 390, radius: 34, life: 2.4, color: boss.hue, damaging: true });
+      }
     }
     boss.x = clamp(boss.x, bosses[boss.index].x - 205, bosses[boss.index].x + 205);
   } else if (boss.state === "strike" && boss.timer <= 0) {
@@ -654,8 +823,8 @@ function updateBoss(dt) {
     boss.phase++;
   } else if (boss.state === "recover" && boss.timer <= 0) {
     boss.state = "tell";
-    boss.timer = boss.index === 3 ? 0.58 : 0.74;
-    boss.attack = boss.phase % 3;
+    boss.timer = boss.index === bosses.length - 1 ? 0.54 : 0.74;
+    boss.attack = boss.phase % (boss.index >= 4 ? 4 : 3);
   }
   if (boss.state === "tell" && boss.attack === 0 && Math.random() < dt * 0.8) {
     particles.push({ x: boss.x + rand(-35, 35), y: GROUND - 150, vx: 0, vy: 55, life: 0.65, color: boss.hue, r: 4 });
@@ -703,7 +872,7 @@ function updateHazards(dt) {
 }
 
 function hurtPlayer(amount) {
-  if (player.invulnerable > 0 || state !== "playing") return;
+  if (player.invulnerable > 0 || player.veilTime > 0 || state !== "playing") return;
   player.hp -= amount;
   player.invulnerable = 0.88;
   player.vy = -300;
@@ -774,6 +943,7 @@ function draw() {
   drawArchitecture(region);
   drawGround(region);
   drawPlatforms(region);
+  drawHookAnchors(region);
   drawCollectibles(region);
   drawNpcs(region);
   drawMobs();
@@ -876,8 +1046,8 @@ function drawFarland(region) {
 }
 
 function drawArchitecture(region) {
-  for (let i = 0; i < 4; i++) {
-    const x = i * 2400 + 1120;
+  for (let i = 0; i < regions.length; i++) {
+    const x = i * REGION_WIDTH + 1120;
     ctx.save();
     ctx.globalAlpha = 0.38;
     ctx.strokeStyle = region.light;
@@ -895,13 +1065,70 @@ function drawArchitecture(region) {
     ctx.stroke();
     ctx.restore();
   }
-  if (currentRegionIndex() === 2 || camera.x > 4300 && camera.x < 7300) {
+  const regionIndex = currentRegionIndex();
+  const landmark = regionIndex * REGION_WIDTH + REGION_WIDTH / 2;
+  if (regionIndex === 2) {
     for (let i = 0; i < 6; i++) {
-      const x = 4920 + i * 330;
+      const x = regionBounds[2] + 540 + i * 520;
       ctx.fillStyle = "rgba(201,226,217,0.12)";
       ctx.fillRect(x, 245 + (i % 3) * 70, 15, 170);
       ctx.fillStyle = "rgba(201,226,217,0.08)";
       ctx.fillRect(x - 24, 245 + (i % 3) * 70, 63, 8);
+    }
+  } else if (regionIndex === 3) {
+    ctx.strokeStyle = "rgba(224,222,174,0.3)";
+    ctx.lineWidth = 19;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(landmark + i * 80, GROUND);
+      ctx.bezierCurveTo(landmark + i * 110, 465, landmark + i * 240, 350, landmark + i * 210, 250);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(226,213,154,0.28)";
+    for (let i = 0; i < 11; i++) {
+      ctx.beginPath();
+      ctx.arc(landmark - 270 + i * 55, 247 + Math.sin(i) * 22, 7 + i % 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (regionIndex === 4) {
+    ctx.fillStyle = "rgba(185,212,235,0.22)";
+    for (let i = 0; i < 7; i++) {
+      const x = landmark - 300 + i * 100;
+      ctx.beginPath();
+      ctx.moveTo(x, GROUND);
+      ctx.lineTo(x + 25, 300 + (i % 3) * 44);
+      ctx.lineTo(x + 55, GROUND);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (regionIndex === 5) {
+    ctx.strokeStyle = "rgba(201,230,206,0.25)";
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(landmark - 200 + i * 130, 580, 40 + i * 7, 86, Math.PI * 0.1, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (regionIndex === 6) {
+    for (let i = -2; i <= 2; i++) {
+      const x = landmark + i * 110;
+      ctx.fillStyle = "rgba(224,211,228,0.16)";
+      ctx.fillRect(x - 14, 190, 28, GROUND - 190);
+      ctx.strokeStyle = "rgba(238,220,192,0.3)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 70, 355);
+      ctx.lineTo(x, 245);
+      ctx.lineTo(x + 70, 355);
+      ctx.stroke();
+    }
+  } else if (regionIndex === 7) {
+    ctx.strokeStyle = "rgba(244,211,149,0.23)";
+    ctx.lineWidth = 14;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(landmark - 180 + i * 180, 400, 90 + i * 15, 0, Math.PI * 2);
+      ctx.stroke();
     }
   }
 }
@@ -977,6 +1204,21 @@ function drawPlatforms(region) {
     ctx.lineTo(platform.x + platform.w - 15, platform.y + platform.h + 10);
     ctx.stroke();
   }
+  wallSurfaces.forEach(wall => {
+    if (wall.x < camera.x - 25 || wall.x > camera.x + W + 25) return;
+    ctx.fillStyle = "rgba(12,28,34,0.72)";
+    ctx.fillRect(wall.x - 8, wall.top, 16, wall.bottom - wall.top);
+    ctx.fillStyle = region.light;
+    ctx.globalAlpha = 0.62;
+    ctx.fillRect(wall.x - 8, wall.top, 3, wall.bottom - wall.top);
+    ctx.globalAlpha = 1;
+    for (let y = wall.top + 18; y < wall.bottom - 8; y += 30) {
+      ctx.fillStyle = region.flower;
+      ctx.beginPath();
+      ctx.arc(wall.x + (Math.sin(y) > 0 ? 8 : -8), y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
 }
 
 function drawCollectibles(region) {
@@ -1076,7 +1318,7 @@ function drawBoss() {
   if (!boss) return;
   const bob = Math.sin(performance.now() * 0.003) * (boss.shape === "moth" ? 11 : 4);
   const y = GROUND - 71 + bob;
-  const size = boss.index === 3 ? 1.4 : 1;
+  const size = boss.index === 3 || boss.index === bosses.length - 1 ? 1.4 : 1;
   ctx.save();
   ctx.translate(boss.x, y);
   ctx.scale(size, size);
@@ -1139,6 +1381,99 @@ function drawBoss() {
     ctx.arc(-21, -17, 4, 0, Math.PI * 2);
     ctx.arc(21, -17, 4, 0, Math.PI * 2);
     ctx.fill();
+  } else if (boss.shape === "roots") {
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 43, 58, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#455844";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-26, -38); ctx.quadraticCurveTo(-75, -87, -83, -45);
+    ctx.moveTo(-12, -48); ctx.quadraticCurveTo(-32, -105, -54, -91);
+    ctx.moveTo(20, -45); ctx.quadraticCurveTo(51, -105, 72, -76);
+    ctx.moveTo(34, -28); ctx.quadraticCurveTo(93, -76, 96, -29);
+    ctx.stroke();
+    ctx.fillStyle = "#f4e3bf";
+    ctx.beginPath();
+    ctx.arc(-15, -12, 5, 0, Math.PI * 2);
+    ctx.arc(15, -12, 5, 0, Math.PI * 2);
+    ctx.fill();
+    for (let i = 0; i < 7; i++) {
+      ctx.fillStyle = i % 2 ? "#d3d991" : boss.hue;
+      ctx.beginPath();
+      ctx.ellipse(-46 + i * 15, 25 + Math.sin(i) * 5, 6, 11, i * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (boss.shape === "whale") {
+    ctx.beginPath();
+    ctx.moveTo(-72, 0);
+    ctx.bezierCurveTo(-42, -55, 37, -61, 76, -7);
+    ctx.bezierCurveTo(52, 48, -15, 58, -72, 0);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-62, -3);
+    ctx.lineTo(-101, -32);
+    ctx.lineTo(-88, 2);
+    ctx.lineTo(-101, 34);
+    ctx.lineTo(-59, 14);
+    ctx.fill();
+    ctx.strokeStyle = "#e3e3d3";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(32, -29); ctx.quadraticCurveTo(64, -62, 85, -44);
+    ctx.moveTo(37, -22); ctx.quadraticCurveTo(79, -46, 99, -25);
+    ctx.stroke();
+    ctx.fillStyle = "#f4efd9";
+    ctx.beginPath();
+    ctx.arc(45, -5, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (boss.shape === "chart") {
+    ctx.fillRect(-45, -45, 90, 86);
+    ctx.fillStyle = "#e6dac8";
+    ctx.fillRect(-31, -30, 62, 48);
+    ctx.strokeStyle = "#9c7d9d";
+    ctx.lineWidth = 2;
+    for (let i = -22; i <= 22; i += 11) {
+      ctx.beginPath();
+      ctx.moveTo(i, -28); ctx.lineTo(i, 17);
+      ctx.moveTo(-29, i - 4); ctx.lineTo(29, i - 4);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#f4e3bf";
+    ctx.beginPath();
+    ctx.arc(-15, 27, 4, 0, Math.PI * 2);
+    ctx.arc(15, 27, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = boss.hue;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -53, 17 + Math.sin(performance.now() * 0.01) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (boss.shape === "matron") {
+    ctx.beginPath();
+    ctx.ellipse(0, -4, 43, 56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = boss.hue;
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 ? 1 : -1;
+      const yOffset = -20 + Math.floor(i / 2) * 35;
+      ctx.beginPath();
+      ctx.moveTo(side * 28, yOffset);
+      ctx.quadraticCurveTo(side * 65, yOffset - 10, side * (76 + i * 6), yOffset + 25);
+      ctx.lineTo(side * (82 + i * 6), yOffset + 42);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#f4e3bf";
+    ctx.beginPath();
+    ctx.arc(-14, -17, 4, 0, Math.PI * 2);
+    ctx.arc(14, -17, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#f2ddd0";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-18, 8); ctx.quadraticCurveTo(0, 18, 18, 8);
+    ctx.stroke();
   } else {
     ctx.beginPath();
     ctx.moveTo(-54, 35);
@@ -1183,6 +1518,19 @@ function drawBoss() {
 
 function drawPlayer() {
   if (!player) return;
+  if (player.hookTarget) {
+    ctx.save();
+    ctx.strokeStyle = "#f1d89b";
+    ctx.globalAlpha = 0.84;
+    ctx.lineWidth = 2;
+    ctx.shadowColor = "#fff0bc";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(player.x, player.y - 24);
+    ctx.lineTo(player.hookTarget.x, player.hookTarget.y);
+    ctx.stroke();
+    ctx.restore();
+  }
   const y = player.y - 24 + Math.sin(performance.now() * 0.008) * (player.grounded ? 1 : 0);
   ctx.save();
   ctx.translate(player.x, y);
@@ -1220,6 +1568,26 @@ function drawPlayer() {
   ctx.lineTo(-6, 12);
   ctx.closePath();
   ctx.fill();
+
+  if (player.veilTime > 0) {
+    ctx.globalAlpha = 0.45 + Math.sin(performance.now() * 0.018) * 0.12;
+    ctx.strokeStyle = "#e1ecdc";
+    ctx.lineWidth = 2;
+    ctx.shadowColor = "#e1ecdc";
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(0, 0, 29, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (player.climbing) {
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = "#d3d991";
+    ctx.beginPath();
+    ctx.ellipse(-16, -10, 4, 9, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(15, 5, 4, 9, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   if (player.attackTime > 0) {
     ctx.strokeStyle = "#f6e8bd";
@@ -1304,6 +1672,8 @@ function handleKeyDown(event) {
     else if (event.code === "KeyJ" || event.code === "KeyZ" || event.code === "KeyX") performAttack();
     else if (event.code === "KeyK" || event.code === "ShiftLeft" || event.code === "ShiftRight") useDash();
     else if (event.code === "KeyQ") usePulse();
+    else if (event.code === "KeyL") useHook();
+    else if (event.code === "KeyR") useVeil();
   }
 }
 

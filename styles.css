@@ -227,7 +227,19 @@ h2 { font-size: clamp(28px, 5vw, 44px); }
   transition: background 150ms ease, transform 150ms ease;
 }
 .primary:hover, .secondary:hover { background: #fff0c1; transform: translateY(-2px); }
-.title-note { margin-top: 20px; color: #849a9b; font: 8px Arial, sans-serif; letter-spacing: 0.25em; }
+.title-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 22px;
+  color: #aab8b2;
+  font: 8px Arial, sans-serif;
+  letter-spacing: 0.1em;
+}
+.title-controls kbd { margin-left: 9px; }
+.title-note { margin-top: 13px; color: #849a9b; font: 8px Arial, sans-serif; letter-spacing: 0.25em; }
 
 .dialogue {
   position: absolute;
@@ -247,30 +259,30 @@ h2 { font-size: clamp(28px, 5vw, 44px); }
 #dialogue-text { margin: 11px 0 9px; color: #d0d4cb; font-size: 17px; line-height: 1.55; }
 .dialogue-next { text-align: right; color: #92a4a4; font: 8px Arial, sans-serif; letter-spacing: 0.15em; }
 
-.map-panel { width: min(820px, calc(100vw - 36px)); }
+.map-panel { width: min(1080px, calc(100vw - 36px)); }
 #full-map {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  min-height: 125px;
-  margin: 30px 0 14px;
-  padding-top: 49px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  min-height: 145px;
+  margin: 26px 0 14px;
+  padding-top: 42px;
 }
 #full-map::before {
   position: absolute;
-  top: 67px;
-  left: 6%;
-  width: 88%;
+  top: 60px;
+  left: 4%;
+  width: 92%;
   height: 2px;
   content: "";
   background: linear-gradient(90deg, #718e88, #cfbd8b, #9a9fc1, #d3a889);
 }
-.map-region { position: relative; z-index: 1; color: #c6cbbb; font-size: 11px; letter-spacing: 0.07em; }
+.map-region { position: relative; z-index: 1; color: #c6cbbb; font-size: 9px; letter-spacing: 0.04em; }
 .map-region::before {
   display: block;
   width: 14px;
   height: 14px;
-  margin: 11px auto 15px;
+  margin: 11px auto 12px;
   content: "";
   border: 2px solid #e8d39b;
   border-radius: 50%;
@@ -278,7 +290,8 @@ h2 { font-size: clamp(28px, 5vw, 44px); }
   box-shadow: 0 0 14px rgba(232, 211, 155, 0.3);
 }
 .map-region.visited::before { background: #e8d39b; }
-.map-region small { display: block; margin-top: 5px; color: #879d9c; font: 8px Arial, sans-serif; }
+.map-region span { display: block; min-height: 23px; }
+.map-region small { display: block; margin-top: 4px; color: #879d9c; font: 7px Arial, sans-serif; }
 .map-panel > p, .ending-panel > p { color: #aab9b2; font-size: 14px; line-height: 1.7; }
 .secondary { margin-top: 12px; color: #dce1d4; background: transparent; border: 1px solid rgba(222, 213, 188, 0.32); }
 
@@ -336,8 +349,9 @@ h2 { font-size: clamp(28px, 5vw, 44px); }
   #map-strip { width: min(150px, 34vw); }
   .map-region { font-size: 9px; }
   .map-region small { font-size: 7px; }
-  #full-map { min-height: 110px; margin: 12px 0; padding-top: 34px; }
-  #full-map::before { top: 52px; }
+  #full-map { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 170px; margin: 12px 0; padding-top: 8px; row-gap: 5px; }
+  #full-map::before { display: none; }
   .dialogue { bottom: 16px; min-height: 135px; padding: 16px 18px 12px; }
   #dialogue-text { font-size: 15px; }
+  .title-controls { font-size: 7px; }
 }
