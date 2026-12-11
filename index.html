@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080912" />
+    <title>RE:TRACE — Memory Arena</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23080912%22/><path d=%22M25 75V25h50v12H37v12h30v12H37v14z%22 fill=%22%2358f4ff%22/></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="game-shell">
+      <canvas id="game" width="1280" height="720" aria-label="RE:TRACE game"></canvas>
+
+      <section id="hud" class="hidden" aria-live="polite">
+        <div class="top-left">
+          <div class="brand">RE<span>:</span>TRACE</div>
+          <div class="health-row">
+            <span class="health-icon">+</span>
+            <div class="bar"><div id="health-fill"></div></div>
+            <span id="health-value">100</span>
+          </div>
+        </div>
+        <div class="top-center">
+          <span id="level-label">LEVEL 1</span>
+          <div class="bar xp"><div id="xp-fill"></div></div>
+        </div>
+        <div class="top-right">
+          <div id="timer">05:00</div>
+          <div id="enemy-count">THREAT 0</div>
+        </div>
+      </section>
+
+      <section id="rewind-ui" class="hidden">
+        <span>REWIND</span>
+        <div id="rewind-pips"></div>
+      </section>
+
+      <section id="overlay" class="overlay">
+        <div id="menu-card" class="panel">
+          <div class="eyebrow">MEMORY RECOVERY // BUILD 0.1</div>
+          <h1>RE<span>:</span>TRACE</h1>
+          <p class="tagline">Die forward. <strong>Live backward.</strong></p>
+          <div class="features">
+            <div><b>01</b><span>Defy death with<br />time rewind</span></div>
+            <div><b>02</b><span>Survive endless<br />memory storms</span></div>
+            <div><b>03</b><span>Build impossible<br />weapon synergies</span></div>
+          </div>
+          <button id="start-button" class="primary">ENTER THE TRACE</button>
+          <div class="controls">
+            <span><kbd>WASD</kbd> Move</span>
+            <span><kbd>MOUSE</kbd> Aim / fire</span>
+            <span><kbd>SHIFT</kbd> Rewind</span>
+            <span><kbd>ESC</kbd> Pause</span>
+          </div>
+        </div>
+
+        <div id="upgrade-card" class="panel hidden">
+          <div class="eyebrow">MEMORY FRAGMENT ACQUIRED</div>
+          <h2>CHOOSE AN AUGMENT</h2>
+          <div id="upgrade-options"></div>
+        </div>
+
+        <div id="pause-card" class="panel hidden">
+          <div class="eyebrow">TRACE SUSPENDED</div>
+          <h2>PAUSED</h2>
+          <button id="resume-button" class="primary">RESUME</button>
+          <button id="restart-button" class="secondary">RESTART RUN</button>
+        </div>
+
+        <div id="end-card" class="panel hidden">
+          <div id="end-eyebrow" class="eyebrow">TRACE TERMINATED</div>
+          <h2 id="end-title">SIGNAL LOST</h2>
+          <div class="stats">
+            <div><span id="stat-time">00:00</span><small>TIME</small></div>
+            <div><span id="stat-kills">0</span><small>ERASED</small></div>
+            <div><span id="stat-level">1</span><small>LEVEL</small></div>
+          </div>
+          <button id="again-button" class="primary">ENTER AGAIN</button>
+        </div>
+      </section>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
