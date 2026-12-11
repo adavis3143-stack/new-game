@@ -66,7 +66,7 @@ button { font: inherit; }
   filter: drop-shadow(0 1px 5px rgba(255, 202, 132, 0.45));
 }
 .heart.empty { color: rgba(235, 231, 210, 0.28); filter: none; }
-#ability-list { display: flex; gap: 7px; margin-top: 12px; }
+#ability-list { display: flex; flex-wrap: wrap; gap: 6px; max-width: 180px; margin-top: 12px; }
 .ability-pip {
   width: 27px;
   height: 27px;
@@ -263,21 +263,21 @@ h2 { font-size: clamp(28px, 5vw, 44px); }
 #full-map {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  min-height: 145px;
-  margin: 26px 0 14px;
-  padding-top: 42px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 4px;
+  min-height: 290px;
+  margin: 18px 0 14px;
+  padding: 8px 0;
 }
 #full-map::before {
   position: absolute;
-  top: 60px;
-  left: 4%;
-  width: 92%;
-  height: 2px;
+  inset: 9% 12%;
   content: "";
-  background: linear-gradient(90deg, #718e88, #cfbd8b, #9a9fc1, #d3a889);
+  border: 1px solid rgba(205, 190, 145, 0.19);
+  border-radius: 48%;
+  pointer-events: none;
 }
-.map-region { position: relative; z-index: 1; color: #c6cbbb; font-size: 9px; letter-spacing: 0.04em; }
+.map-region { position: relative; z-index: 1; padding: 3px 2px; color: #c6cbbb; font-size: 9px; letter-spacing: 0.04em; }
 .map-region::before {
   display: block;
   width: 14px;
@@ -290,6 +290,10 @@ h2 { font-size: clamp(28px, 5vw, 44px); }
   box-shadow: 0 0 14px rgba(232, 211, 155, 0.3);
 }
 .map-region.visited::before { background: #e8d39b; }
+.map-region.current { color: #fff0c1; }
+.map-region.current::before { box-shadow: 0 0 20px rgba(255, 224, 146, 0.85); }
+.map-region.travelable { cursor: pointer; }
+.map-region.travelable:hover, .map-region.travelable:focus-visible { color: #fff0c1; outline: 1px solid rgba(232, 211, 155, 0.55); }
 .map-region span { display: block; min-height: 23px; }
 .map-region small { display: block; margin-top: 4px; color: #879d9c; font: 7px Arial, sans-serif; }
 .map-panel > p, .ending-panel > p { color: #aab9b2; font-size: 14px; line-height: 1.7; }
@@ -340,7 +344,7 @@ h2 { font-size: clamp(28px, 5vw, 44px); }
   .game-mark span { font-size: 8px; }
   #health { margin-top: 9px; gap: 4px; }
   .heart { font-size: 16px; }
-  #ability-list { margin-top: 7px; }
+  #ability-list { max-width: 150px; margin-top: 7px; }
   .ability-pip { width: 23px; height: 23px; font-size: 12px; }
   .panel { padding: 29px 20px; }
   .title-art { margin-left: -20px; margin-right: -20px; }
@@ -349,8 +353,8 @@ h2 { font-size: clamp(28px, 5vw, 44px); }
   #map-strip { width: min(150px, 34vw); }
   .map-region { font-size: 9px; }
   .map-region small { font-size: 7px; }
-  #full-map { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 170px; margin: 12px 0; padding-top: 8px; row-gap: 5px; }
-  #full-map::before { display: none; }
+  #full-map { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 250px; margin: 12px 0; padding: 4px 0; row-gap: 5px; }
+  #full-map::before { inset: 7% 3%; }
   .dialogue { bottom: 16px; min-height: 135px; padding: 16px 18px 12px; }
   #dialogue-text { font-size: 15px; }
   .title-controls { font-size: 7px; }

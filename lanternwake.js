@@ -5,7 +5,7 @@ const ctx = canvas.getContext("2d");
 const W = canvas.width;
 const H = canvas.height;
 const REGION_WIDTH = 4800;
-const WORLD_W = REGION_WIDTH * 8;
+const WORLD_W = REGION_WIDTH * 16;
 const GROUND = 622;
 const keys = Object.create(null);
 const pressed = new Set();
@@ -46,6 +46,14 @@ const regions = [
   { name: "MIRROR FEN", subtitle: "THE WATER THAT REMEMBERS FACES", sky: ["#354e53", "#7d9990", "#c8c8a9"], far: "#415e5b", near: "#2c4a4b", ground: "#1d383d", light: "#c2e0c3", flower: "#ccb0d8" },
   { name: "THE QUIET CATHEDRAL", subtitle: "A PLACE BUILT TO HOLD A BREATH", sky: ["#38374d", "#79748e", "#c7a6a4"], far: "#504b66", near: "#39384f", ground: "#25283c", light: "#e3d3b4", flower: "#bd9eb6" },
   { name: "THE MOON-MILL", subtitle: "THE ENGINE THAT STOLE THE NIGHT", sky: ["#3c344d", "#8b6975", "#d0a783"], far: "#57475e", near: "#40354f", ground: "#282a3e", light: "#f1d290", flower: "#f0a77e" },
+  { name: "THE MOURNING QUARTER", subtitle: "A CITY THAT LEFT ITS WINDOWS LIT", sky: ["#49505b", "#9b8e88", "#dbc2a0"], far: "#5c6262", near: "#41494d", ground: "#2b373d", light: "#edd39d", flower: "#c9978e" },
+  { name: "CANDLEFEN", subtitle: "WARM LIGHTS, DEEP WATER", sky: ["#304e50", "#77928a", "#c9c19a"], far: "#3d625c", near: "#294b49", ground: "#1d393d", light: "#efcf83", flower: "#aecc9b" },
+  { name: "REDGLASS CRAG", subtitle: "THE MOUNTAIN THAT COOLED TOO SOON", sky: ["#493c4d", "#a46d68", "#e0a981"], far: "#6d4e55", near: "#4b3749", ground: "#322c3c", light: "#f0ba7a", flower: "#df8d73" },
+  { name: "THE LONG BALCONY", subtitle: "A WALK ABOVE THE WEATHER", sky: ["#627f8b", "#b1c8c0", "#efe0ba"], far: "#6b8990", near: "#46636c", ground: "#2c4854", light: "#fff0bd", flower: "#dfb7cd" },
+  { name: "THE ASH ORCHARD", subtitle: "EVERY SEED A SMALL GOODBYE", sky: ["#51474d", "#9a8072", "#d2b399"], far: "#67554e", near: "#494044", ground: "#302d35", light: "#e8c794", flower: "#b8949d" },
+  { name: "THE LISTENING DEEPS", subtitle: "THE SEA HAS A SECOND SKY", sky: ["#1e344e", "#466a7a", "#8aafb0"], far: "#2e4e67", near: "#203f53", ground: "#192f40", light: "#a9e3e1", flower: "#8bb8d1" },
+  { name: "THE CLOCKLESS REACH", subtitle: "WHERE HOURS WANDER OFF", sky: ["#414052", "#8d8092", "#d4b8aa"], far: "#5d5268", near: "#403d53", ground: "#2c2e43", light: "#f2d5a5", flower: "#c9a9c5" },
+  { name: "THE DAWN FURNACE", subtitle: "THE FIRST LIGHT, KEPT IN ASH", sky: ["#564054", "#b36c76", "#f0b879"], far: "#774d5d", near: "#51394e", ground: "#352d43", light: "#ffe2a0", flower: "#ef9f7d" },
 ];
 
 const regionBounds = Array.from({ length: regions.length + 1 }, (_, index) => index * REGION_WIDTH);
@@ -57,7 +65,15 @@ const bosses = [
   { x: 23500, name: "THE GLASS WHALE", title: "Dreamer Beneath the Falling Stars", hue: "#9bc6df", shape: "whale", unlock: "MOONHOOK", ability: "hook" },
   { x: 28300, name: "THE PALE CARTOGRAPHER", title: "Who Drew the World Too Small", hue: "#d7b7cc", shape: "chart", unlock: "LANTERN VEIL", ability: "veil" },
   { x: 33100, name: "THE GLOAM MATRON", title: "Keeper of Unsent Letters", hue: "#c9a1a1", shape: "matron", unlock: "REFRAIN", ability: "refrain" },
-  { x: 37900, name: "THE QUIET KING", title: "Last Light of the Moon-Mill", hue: "#e9c77f", shape: "crown", unlock: "THE LAST NOTE", ability: "ending" },
+  { x: 37900, name: "THE LANTERNLESS PRINCE", title: "Heir to a Borrowed Dawn", hue: "#d6c39b", shape: "prince", unlock: "SONGLINE", ability: "travel" },
+  { x: 42700, name: "THE SALT-TOOTH", title: "The Shore's Last Appetite", hue: "#d9a080", shape: "crab", unlock: "EMBER FAMILIAR", ability: "orbit" },
+  { x: 47500, name: "THE FROST LANTERN", title: "A Light That Learned to Sleep", hue: "#a4cedc", shape: "wraith", unlock: "MOONFIRE", ability: "moonfire" },
+  { x: 52300, name: "THE BRASS PILGRIM", title: "A Clock With No Hand for Home", hue: "#d4b36f", shape: "clock", unlock: "HEARTH MEND", ability: "mend" },
+  { x: 57100, name: "THE WINGLESS HERALD", title: "Courier of the High Storm", hue: "#c5a5d0", shape: "bird", unlock: "WINDSTEP", ability: "windstep" },
+  { x: 61900, name: "THE MIRROR COLLECTOR", title: "Keeper of Every Almost-Self", hue: "#9accc7", shape: "mirror", unlock: "DEEP HUSH", ability: "deepHush" },
+  { x: 66700, name: "THE HOLLOW TIDE", title: "A Current With No Sea", hue: "#8bb6ce", shape: "serpent", unlock: "FAR SIGHT", ability: "sight" },
+  { x: 71500, name: "THE ASHEN GARDENER", title: "Who Planted the First Ember", hue: "#e0a47e", shape: "tree", unlock: "HEARTSONG", ability: "heartsong" },
+  { x: 76300, name: "THE QUIET KING", title: "Last Light of the Moon-Mill", hue: "#f1d191", shape: "crown", unlock: "THE LAST NOTE", ability: "ending" },
 ];
 
 const platforms = [];
@@ -68,6 +84,12 @@ const hookAnchors = [
   { x: 27370, y: 300 }, { x: 28150, y: 355 }, { x: 28930, y: 295 },
   { x: 31510, y: 360 }, { x: 32320, y: 315 }, { x: 33020, y: 275 },
   { x: 35010, y: 360 }, { x: 36420, y: 315 }, { x: 37620, y: 275 },
+  { x: 39810, y: 325 }, { x: 42150, y: 290 }, { x: 44760, y: 355 },
+  { x: 47010, y: 305 }, { x: 49620, y: 350 }, { x: 52010, y: 290 },
+  { x: 54210, y: 365 }, { x: 56680, y: 295 }, { x: 59010, y: 345 },
+  { x: 61410, y: 280 }, { x: 63840, y: 340 }, { x: 66320, y: 295 },
+  { x: 68610, y: 340 }, { x: 71020, y: 300 }, { x: 73510, y: 350 },
+  { x: 75840, y: 280 },
 ];
 const scenery = [];
 const collectibles = [
@@ -78,7 +100,15 @@ const collectibles = [
   { x: 21210, y: 398, taken: false, note: "A shard from the starfall: the whale dreamed the sky into being." },
   { x: 26020, y: 248, taken: false, note: "A mirror-scrap: Morrow's flame has a face, after all." },
   { x: 30820, y: 330, taken: false, note: "A folded letter: the Matron never sent her goodbyes." },
-  { x: 35620, y: 390, taken: false, note: "The last note: the moon speaking to the water." },
+  { x: 35620, y: 390, taken: false, note: "The Prince's note: a map is a promise to find the way back." },
+  { x: 40480, y: 420, taken: false, note: "A shell's echo: every appetite began as a need to be held." },
+  { x: 45240, y: 355, taken: false, note: "A frost-note: even the smallest flame is allowed to rest." },
+  { x: 50060, y: 320, taken: false, note: "The Pilgrim's tally: all clocks count the people we miss." },
+  { x: 54860, y: 380, taken: false, note: "A feather-letter: the storm was carrying someone home." },
+  { x: 59660, y: 345, taken: false, note: "A mirror fragment remembers a face that chose to be kind." },
+  { x: 64460, y: 365, taken: false, note: "The tide's secret: deep water keeps no footprints." },
+  { x: 69260, y: 335, taken: false, note: "One ash-seed: a goodbye can be the beginning of a garden." },
+  { x: 74060, y: 400, taken: false, note: "The last note: the moon speaking to the water." },
 ];
 
 [
@@ -90,7 +120,21 @@ const collectibles = [
   [[245, 500, 175], [560, 420, 165], [900, 465, 180], [1220, 380, 165], [1510, 470, 175], [1790, 405, 180], [2160, 480, 180], [2480, 415, 160], [2810, 470, 175], [3140, 375, 175], [3490, 475, 170], [3820, 395, 165], [4100, 490, 170]],
   [[240, 525, 160], [540, 450, 160], [845, 400, 180], [1170, 490, 170], [1480, 420, 160], [1780, 485, 175], [2160, 425, 170], [2480, 490, 170], [2810, 390, 180], [3140, 460, 160], [3500, 400, 175], [3820, 475, 175], [4100, 420, 170]],
   [[250, 510, 170], [570, 430, 155], [900, 375, 170], [1210, 465, 175], [1510, 400, 180], [1800, 480, 170], [2160, 420, 165], [2480, 480, 170], [2810, 380, 170], [3140, 465, 180], [3500, 400, 175], [3820, 470, 175], [4100, 420, 180]],
-].forEach((list, regionIndex) => {
+  [[250, 525, 170], [570, 455, 165], [900, 390, 180], [1210, 485, 170], [1510, 420, 175], [1810, 500, 165], [2160, 435, 170], [2480, 485, 170], [2810, 380, 175], [3140, 465, 170], [3500, 410, 180], [3820, 480, 170], [4100, 420, 175]],
+  [[250, 515, 175], [570, 445, 170], [900, 380, 175], [1210, 470, 180], [1510, 410, 170], [1810, 495, 175], [2160, 430, 175], [2480, 485, 175], [2810, 385, 180], [3140, 460, 175], [3500, 400, 180], [3820, 470, 175], [4100, 415, 180]],
+  [[250, 520, 175], [570, 450, 170], [900, 385, 175], [1210, 480, 170], [1510, 420, 180], [1810, 500, 170], [2160, 435, 175], [2480, 485, 170], [2810, 390, 180], [3140, 465, 170], [3500, 405, 175], [3820, 475, 170], [4100, 420, 175]],
+  [[250, 510, 170], [570, 440, 175], [900, 380, 180], [1210, 470, 170], [1510, 410, 180], [1810, 495, 170], [2160, 425, 175], [2480, 480, 170], [2810, 390, 175], [3140, 460, 180], [3500, 400, 170], [3820, 470, 180], [4100, 415, 170]],
+  [[250, 525, 175], [570, 455, 170], [900, 390, 180], [1210, 480, 175], [1510, 420, 180], [1810, 500, 175], [2160, 435, 170], [2480, 485, 180], [2810, 390, 170], [3140, 465, 180], [3500, 410, 170], [3820, 475, 180], [4100, 420, 170]],
+  [[250, 515, 170], [570, 445, 180], [900, 380, 170], [1210, 470, 180], [1510, 410, 175], [1810, 495, 180], [2160, 430, 170], [2480, 480, 180], [2810, 390, 170], [3140, 460, 175], [3500, 400, 180], [3820, 470, 170], [4100, 415, 180]],
+  [[250, 520, 170], [570, 450, 180], [900, 385, 170], [1210, 475, 175], [1510, 415, 180], [1810, 500, 170], [2160, 430, 180], [2480, 485, 170], [2810, 390, 175], [3140, 460, 180], [3500, 405, 170], [3820, 475, 180], [4100, 420, 170]],
+  [[250, 515, 175], [570, 445, 170], [900, 380, 180], [1210, 470, 175], [1510, 410, 180], [1810, 495, 170], [2160, 430, 175], [2480, 485, 180], [2810, 390, 170], [3140, 460, 180], [3500, 400, 175], [3820, 475, 180], [4100, 415, 175]],
+  [[250, 520, 175], [570, 450, 170], [900, 385, 180], [1210, 475, 170], [1510, 415, 175], [1810, 495, 180], [2160, 430, 175], [2480, 480, 170], [2810, 390, 180], [3140, 460, 175], [3500, 405, 180], [3820, 470, 170], [4100, 420, 180]],
+  [[250, 515, 170], [570, 445, 180], [900, 380, 175], [1210, 470, 180], [1510, 410, 170], [1810, 495, 175], [2160, 430, 180], [2480, 485, 170], [2810, 385, 180], [3140, 460, 170], [3500, 400, 180], [3820, 475, 170], [4100, 415, 180]],
+  [[250, 520, 180], [570, 450, 175], [900, 380, 180], [1210, 475, 175], [1510, 415, 180], [1810, 500, 175], [2160, 435, 180], [2480, 485, 175], [2810, 390, 180], [3140, 460, 175], [3500, 405, 180], [3820, 475, 175], [4100, 420, 180]],
+  [[250, 515, 175], [570, 445, 180], [900, 380, 175], [1210, 470, 180], [1510, 410, 175], [1810, 495, 180], [2160, 430, 175], [2480, 485, 180], [2810, 390, 175], [3140, 460, 180], [3500, 400, 175], [3820, 470, 180], [4100, 415, 175]],
+  [[250, 520, 175], [570, 450, 180], [900, 385, 175], [1210, 475, 180], [1510, 415, 175], [1810, 500, 180], [2160, 435, 175], [2480, 485, 180], [2810, 390, 175], [3140, 465, 180], [3500, 405, 175], [3820, 475, 180], [4100, 420, 175]],
+  [[250, 515, 180], [570, 445, 175], [900, 380, 180], [1210, 470, 175], [1510, 410, 180], [1810, 495, 175], [2160, 430, 180], [2480, 485, 175], [2810, 390, 180], [3140, 460, 175], [3500, 400, 180], [3820, 470, 175], [4100, 415, 180]],
+].slice(0, regions.length).forEach((list, regionIndex) => {
   const offset = regionIndex * REGION_WIDTH;
   list.forEach(([x, y, w]) => platforms.push({ x: x + offset, y, w, h: 22 }));
   wallSurfaces.push(
@@ -116,7 +160,7 @@ const npcs = [
   { x: 340, name: "NERAL", mark: "◉", lines: [
     "Morrow? The last harbor-lantern. I wondered if your little flame had gone out.",
     "I'm Neral. I keep the old road's stories, though the road itself has gone quiet.",
-    "The wardens took the moon's eight notes. They don't remember why. Follow them east.",
+    "The wardens took the moon's sixteen notes. They don't remember why. Follow them east.",
   ] },
   { x: 2110, name: "PIP THE FERRYMAN", mark: "⌁", lines: [
     "No boats today. The sea won't rise, and the moon won't answer.",
@@ -154,6 +198,38 @@ const npcs = [
     "No moon. No tide. No reason to turn. Still, the gears ask me to try.",
     "If you reach the top, ask the King what he was afraid to hear.",
   ] },
+  { x: 38700, name: "MARA OF THE WINDOWS", mark: "▣", lines: [
+    "I leave every window lit. Someone always comes home late.",
+    "The Prince says every road is a promise. I hope he remembers who made it.",
+  ] },
+  { x: 43500, name: "CINDER", mark: "♨", lines: [
+    "The fen boils when it rains. The old frogs say the earth is trying to remember summer.",
+    "The Salt-Tooth isn't hungry. It's afraid nobody will come back.",
+  ] },
+  { x: 48300, name: "POLLEN", mark: "❀", lines: [
+    "I plant one seed for every name I forget. The crag is almost a forest.",
+    "If the Brass Pilgrim asks, I never saw it stop to rest.",
+  ] },
+  { x: 53100, name: "WREN", mark: "⌁", lines: [
+    "The balcony is long enough to walk away from any weather.",
+    "The Herald carries letters up there. None of them have addresses.",
+  ] },
+  { x: 57900, name: "MOURN", mark: "♧", lines: [
+    "Everything in this orchard used to be someone's favorite tree.",
+    "The ash doesn't mean the end. I saw green under it this morning.",
+  ] },
+  { x: 62700, name: "DEEP DIVER", mark: "≈", lines: [
+    "Down here, the stars are fish. They don't mind being called either.",
+    "The Mirror Collector keeps the selves we nearly became. Some are very lonely.",
+  ] },
+  { x: 67500, name: "SECOND HAND", mark: "◴", lines: [
+    "I arrived yesterday. I think. The reach keeps moving the beginning.",
+    "The Ashen Gardener planted the first ember here. It still hasn't gone out.",
+  ] },
+  { x: 72300, name: "EVA AT THE LAST LAMP", mark: "✦", lines: [
+    "The King isn't waiting for you to forgive him. He's waiting to hear the song again.",
+    "When the moon comes back, I want to be awake for it.",
+  ] },
 ];
 
 const mobSeeds = [];
@@ -177,6 +253,7 @@ let mobs = [];
 let particles = [];
 let motes = [];
 let shockwaves = [];
+let moonBolts = [];
 let boss = null;
 let stage = 0;
 let collectedNotes = 0;
@@ -204,7 +281,12 @@ function createPlayer() {
     dash: false, dashTime: 0, dashCooldown: 0, hookCooldown: 0,
     hookTarget: null, hookTime: 0, veilTime: 0, veilCooldown: 0, climbing: false,
     attackTime: 0, attackHit: false, pulseTime: 0,
-    abilities: { dash: false, double: false, pulse: false, wall: false, hook: false, veil: false, refrain: false },
+    orbitTimer: 0, mendCooldown: 0, moonfireCooldown: 0,
+    abilities: {
+      dash: false, double: false, pulse: false, wall: false, hook: false, veil: false,
+      refrain: false, travel: false, orbit: false, moonfire: false, mend: false,
+      windstep: false, deepHush: false, sight: false, heartsong: false,
+    },
     checkpoint: 125, glow: 0,
   };
 }
@@ -216,6 +298,7 @@ function resetWorld() {
   shownRegion = 0;
   collectedNotes = 0;
   boss = null;
+  moonBolts = [];
   mobs = mobSeeds.map((seed, index) => ({ ...seed, y: GROUND, hp: 2, alive: true, phase: index * 1.7 }));
   particles = [];
   shockwaves = [];
@@ -247,7 +330,16 @@ function updateQuest() {
     "Wall Bloom found. Follow the falling stars.",
     "Moonhook found. The Mirror Fen has no true reflection.",
     "Lantern Veil found. Carry the lost letters to the Cathedral.",
-    "Refrain found. Face the Quiet King. Let the last note be heard.",
+    "Refrain found. The Lanternless Prince guards the road to the last half of the sea.",
+    "Songline found. The Mourning Quarter is waiting beyond the coast.",
+    "Ember Familiar found. Carry its light into Candlefen.",
+    "Moonfire found. The Redglass Crag hides another old song.",
+    "Hearth Mend found. Climb toward the Long Balcony.",
+    "Windstep found. Cross the ash-dark orchard.",
+    "Deep Hush found. Descend into the Listening Deeps.",
+    "Far Sight found. The Clockless Reach bends around you.",
+    "Heartsong found. The Dawn Furnace is almost quiet.",
+    "The Quiet King waits. Let the last note be heard.",
   ];
   ui.quest.textContent = quests[Math.min(stage, quests.length - 1)];
 }
@@ -297,6 +389,14 @@ function updateAbilities() {
     { id: "hook", icon: "⌖", label: "Moonhook (L)" },
     { id: "veil", icon: "◉", label: "Lantern Veil (R)" },
     { id: "refrain", icon: "♥", label: "Refrain (extra heart)" },
+    { id: "travel", icon: "⌂", label: "Songline (M, fast travel)" },
+    { id: "orbit", icon: "✦", label: "Ember Familiar (orbiting guardian)" },
+    { id: "moonfire", icon: "☄", label: "Moonfire (C)" },
+    { id: "mend", icon: "✚", label: "Hearth Mend (V)" },
+    { id: "windstep", icon: "»", label: "Windstep (faster dash)" },
+    { id: "deepHush", icon: "◎", label: "Deep Hush (stronger pulse)" },
+    { id: "sight", icon: "⌕", label: "Far Sight (wider collection range)" },
+    { id: "heartsong", icon: "♡", label: "Heartsong (extra heart)" },
   ];
   ui.abilities.innerHTML = "";
   icons.forEach(item => {
@@ -323,7 +423,7 @@ function currentRegionIndex(x = player.x) {
   for (let i = 0; i < regions.length; i++) {
     if (x < regionBounds[i + 1]) return i;
   }
-  return 3;
+  return regions.length - 1;
 }
 
 function openMap() {
@@ -332,12 +432,42 @@ function openMap() {
   ui.fullMap.innerHTML = "";
   regions.forEach((region, index) => {
     const section = document.createElement("div");
-    section.className = `map-region${player.x >= regionBounds[index] ? " visited" : ""}`;
-    section.innerHTML = `<span>${region.name.replace("THE ", "")}</span><small>${stage > index ? "SONG RESTORED" : "UNCHARTED SONG"}</small>`;
+    const accessible = player.abilities.travel && stage > index;
+    section.className = `map-region${player.x >= regionBounds[index] ? " visited" : ""}${index === currentRegionIndex() ? " current" : ""}${accessible ? " travelable" : ""}`;
+    section.innerHTML = `<span>${region.name.replace("THE ", "")}</span><small>${stage > index ? "SONG RESTORED" : "UNCHARTED SONG"}${accessible ? " · TRAVEL" : ""}</small>`;
+    if (accessible) {
+      section.tabIndex = 0;
+      section.setAttribute("role", "button");
+      section.setAttribute("aria-label", `Travel to ${region.name}`);
+      section.addEventListener("click", () => travelToRegion(index));
+      section.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          travelToRegion(index);
+        }
+      });
+    }
     ui.fullMap.appendChild(section);
   });
   ui.overlay.classList.remove("hidden");
   ui.map.classList.remove("hidden");
+}
+
+function travelToRegion(index) {
+  if (state !== "map" || !player.abilities.travel || stage <= index) return;
+  player.x = regionBounds[index] + 240;
+  player.y = GROUND;
+  player.vx = 0;
+  player.vy = 0;
+  player.grounded = true;
+  player.dash = false;
+  player.hookTarget = null;
+  camera.x = clamp(player.x - W * 0.43, 0, WORLD_W - W);
+  shownRegion = currentRegionIndex();
+  ui.map.classList.add("hidden");
+  ui.overlay.classList.add("hidden");
+  state = "playing";
+  showToast(`SONGLINE — ${regions[index].name}`, 2.5);
 }
 
 function closeMap() {
@@ -426,10 +556,14 @@ function setBossMusic(active, regionIndex = currentRegionIndex()) {
   if (musicTimer) clearInterval(musicTimer);
   if (!audio || state === "title") return;
   songBeat = 0;
-  const roots = [196, 174.61, 220, 246.94, 164.81, 185, 233.08, 261.63];
+  const roots = [196, 174.61, 220, 246.94, 164.81, 185, 233.08, 261.63, 207.65, 155.56, 196, 220, 174.61, 207.65, 233.08, 261.63];
   const root = roots[regionIndex] || roots[0];
-  const ambient = [1, 1.5, 1.25, 1.68, 0.9, 1.34, 1.25, 1.5].map(multiplier => root * multiplier);
-  const battle = [146.83, 146.83, 220, 174.61, 146.83, 261.63, 220, 164.81];
+  const ambientPatterns = [
+    [1, 1.5, 1.25, 1.68, 0.9, 1.34, 1.25, 1.5],
+    [1, 1.2, 1.5, 1.25, 1.68, 1.2, 1.34, 1.5],
+  ];
+  const ambient = ambientPatterns[regionIndex % ambientPatterns.length].map(multiplier => root * multiplier);
+  const battle = [root * 0.75, root * 0.75, root * 1.25, root * 0.89, root * 0.75, root * 1.5, root * 1.25, root * 0.84];
   const motif = active ? battle : ambient;
   const beatLength = active ? 360 : 1160;
   musicTimer = setInterval(() => {
@@ -455,8 +589,8 @@ function beginBoss(index) {
     ...data,
     index,
     y: GROUND,
-    hp: index === bosses.length - 1 ? 14 : 8 + Math.floor(index / 2),
-    maxHp: index === bosses.length - 1 ? 14 : 8 + Math.floor(index / 2),
+    hp: index === bosses.length - 1 ? 22 : 8 + Math.floor(index * 0.65),
+    maxHp: index === bosses.length - 1 ? 22 : 8 + Math.floor(index * 0.65),
     state: "approach",
     timer: 1.2,
     attack: 0,
@@ -489,7 +623,8 @@ function defeatBoss() {
   }
 
   stage++;
-  if (data.ability === "refrain") {
+  if (data.ability === "refrain" || data.ability === "heartsong") {
+    player.abilities[data.ability] = true;
     player.maxHp++;
     player.hp++;
   } else {
@@ -537,7 +672,7 @@ function useDash() {
   player.hookTarget = null;
   player.dash = true;
   player.dashTime = 0.18;
-  player.dashCooldown = 0.95;
+  player.dashCooldown = player.abilities.windstep ? 0.58 : 0.95;
   player.vx = player.facing * 760;
   player.vy = 0;
   player.invulnerable = Math.max(player.invulnerable, 0.22);
@@ -580,29 +715,55 @@ function useVeil() {
   burst(player.x, player.y - 22, "#e0e9d8", 18);
 }
 
+function useMoonfire() {
+  if (!player.abilities.moonfire || player.moonfireCooldown > 0 || state !== "playing") return;
+  player.moonfireCooldown = 0.42;
+  moonBolts.push({
+    x: player.x + player.facing * 22,
+    y: player.y - 27,
+    vx: player.facing * 660,
+    life: 1.2,
+    hue: regions[currentRegionIndex()].light,
+  });
+  playTone(587.33, 0.16, 0.035, "triangle");
+}
+
+function useMend() {
+  if (!player.abilities.mend || player.mendCooldown > 0 || player.hp >= player.maxHp || state !== "playing") return;
+  player.mendCooldown = 14;
+  player.hp++;
+  updateHealth();
+  burst(player.x, player.y - 24, "#f1d696", 20);
+  playTone(659.25, 0.5, 0.04, "sine");
+}
+
 function usePulse() {
   if (!player.abilities.pulse || pulseCooldown > 0 || state !== "playing") return;
   pulseCooldown = 3.3;
-  player.pulseTime = 0.52;
-  shockwaves.push({ x: player.x, y: player.y - 25, radius: 5, life: 0.5, color: "#d8ecda", hit: false });
+  const radius = player.abilities.deepHush ? 760 : 520;
+  const life = radius / 1000;
+  player.pulseTime = life;
+  shockwaves.push({ x: player.x, y: player.y - 25, radius: 5, maxRadius: radius, damage: player.abilities.deepHush ? 2 : 1, life, color: "#d8ecda", hit: false });
   playTone(110, 0.45, 0.07, "sine");
   playTone(329.63, 0.4, 0.045, "triangle", 0.05);
   mobs.forEach(mob => {
-    if (mob.alive && Math.abs(mob.x - player.x) < 420) {
-      mob.hp = 0;
-      mob.alive = false;
-      burst(mob.x, GROUND - 25, mob.color, 14);
+    if (mob.alive && Math.abs(mob.x - player.x) < radius * 0.8) {
+      mob.hp -= player.abilities.deepHush ? 2 : 1;
+      if (mob.hp <= 0) {
+        mob.alive = false;
+        burst(mob.x, GROUND - 25, mob.color, 14);
+      }
     }
   });
 }
 
 function openNearbyInteraction() {
-  const npc = npcs.find(person => Math.abs(person.x - player.x) < 68 && Math.abs(person.x - player.x) < 80);
+  const npc = npcs.find(person => Math.abs(person.x - player.x) < (player.abilities.sight ? 96 : 68));
   if (npc) {
     openDialogue(npc);
     return;
   }
-  const lantern = collectibles.find(item => !item.taken && Math.abs(item.x - player.x) < 58 && Math.abs(item.y - (player.y - 40)) < 100);
+  const lantern = collectibles.find(item => !item.taken && Math.abs(item.x - player.x) < (player.abilities.sight ? 92 : 58) && Math.abs(item.y - (player.y - 40)) < 110);
   if (lantern) collectNote(lantern);
 }
 
@@ -628,6 +789,9 @@ function update(dt) {
   player.hookCooldown = Math.max(0, player.hookCooldown - dt);
   player.veilTime = Math.max(0, player.veilTime - dt);
   player.veilCooldown = Math.max(0, player.veilCooldown - dt);
+  player.mendCooldown = Math.max(0, player.mendCooldown - dt);
+  player.moonfireCooldown = Math.max(0, player.moonfireCooldown - dt);
+  player.orbitTimer = Math.max(0, player.orbitTimer - dt);
   attackCooldown = Math.max(0, attackCooldown - dt);
   pulseCooldown = Math.max(0, pulseCooldown - dt);
   if (player.pulseTime > 0) player.pulseTime -= dt;
@@ -762,6 +926,8 @@ function update(dt) {
 
   if (boss) updateBoss(dt);
   updateMobs(dt);
+  updateMoonBolts(dt);
+  updateOrbit();
   updateHazards(dt);
   updateParticles(dt);
   collectNearbyNotes();
@@ -794,7 +960,7 @@ function updateBoss(dt) {
     if (Math.abs(player.x - boss.x) < 285) {
       boss.state = "tell";
       boss.timer = boss.index === bosses.length - 1 ? 0.58 : 0.78;
-      boss.attack = boss.phase % (boss.index >= 4 ? 4 : 3);
+      boss.attack = boss.phase % (boss.index >= 8 ? 5 : boss.index >= 4 ? 4 : 3);
     }
   } else if (boss.state === "tell" && boss.timer <= 0) {
     boss.state = "strike";
@@ -811,10 +977,15 @@ function updateBoss(dt) {
       const direction = player.x > boss.x ? 1 : -1;
       boss.x += direction * 105;
       if (Math.abs(player.x - boss.x) < 125) hurtPlayer(1);
-    } else {
+    } else if (boss.attack === 3) {
       for (const direction of [-1, 1]) {
         shockwaves.push({ x: boss.x, y: GROUND - 14, vx: direction * 390, radius: 34, life: 2.4, color: boss.hue, damaging: true });
       }
+    } else {
+      for (const direction of [-1, 1]) {
+        shockwaves.push({ x: boss.x, y: GROUND - 14, vx: direction * 300, radius: 27, life: 2.2, color: boss.hue, damaging: true });
+      }
+      if (Math.abs(player.x - boss.x) < 360 && player.y < GROUND - 90) hurtPlayer(1);
     }
     boss.x = clamp(boss.x, bosses[boss.index].x - 205, bosses[boss.index].x + 205);
   } else if (boss.state === "strike" && boss.timer <= 0) {
@@ -824,7 +995,7 @@ function updateBoss(dt) {
   } else if (boss.state === "recover" && boss.timer <= 0) {
     boss.state = "tell";
     boss.timer = boss.index === bosses.length - 1 ? 0.54 : 0.74;
-    boss.attack = boss.phase % (boss.index >= 4 ? 4 : 3);
+    boss.attack = boss.phase % (boss.index >= 8 ? 5 : boss.index >= 4 ? 4 : 3);
   }
   if (boss.state === "tell" && boss.attack === 0 && Math.random() < dt * 0.8) {
     particles.push({ x: boss.x + rand(-35, 35), y: GROUND - 150, vx: 0, vy: 55, life: 0.65, color: boss.hue, r: 4 });
@@ -839,6 +1010,56 @@ function updateMobs(dt) {
     else mob.y = GROUND - 90 + Math.sin(mob.phase * 2) * 28;
     mob.x = clamp(mob.x, mob.min, mob.max);
     if (Math.abs(mob.x - player.x) < 26 && Math.abs(mob.y - (player.y - 22)) < 42) hurtPlayer(1);
+  }
+}
+
+function updateMoonBolts(dt) {
+  for (let i = moonBolts.length - 1; i >= 0; i--) {
+    const bolt = moonBolts[i];
+    bolt.x += bolt.vx * dt;
+    bolt.life -= dt;
+    let hit = false;
+    if (boss && Math.abs(boss.x - bolt.x) < 52 && Math.abs(boss.y - bolt.y) < 105) {
+      boss.hp = Math.max(0, boss.hp - 2);
+      boss.flash = 0.2;
+      ui.bossHealth.style.width = `${Math.max(0, boss.hp / boss.maxHp * 100)}%`;
+      burst(bolt.x, bolt.y, bolt.hue, 12);
+      if (boss.hp <= 0) defeatBoss();
+      hit = true;
+    } else {
+      const mob = mobs.find(item => item.alive && Math.abs(item.x - bolt.x) < 35 && Math.abs(item.y - bolt.y) < 70);
+      if (mob) {
+        mob.hp -= 2;
+        if (mob.hp <= 0) {
+          mob.alive = false;
+          burst(mob.x, mob.y - 20, mob.color, 18);
+        }
+        burst(bolt.x, bolt.y, bolt.hue, 8);
+        hit = true;
+      }
+    }
+    if (hit || bolt.life <= 0 || bolt.x < 0 || bolt.x > WORLD_W) moonBolts.splice(i, 1);
+  }
+}
+
+function updateOrbit() {
+  if (!player.abilities.orbit || player.orbitTimer > 0) return;
+  player.orbitTimer = 1.35;
+  const target = mobs.find(mob => mob.alive && Math.hypot(mob.x - player.x, mob.y - (player.y - 24)) < 112);
+  if (target) {
+    target.hp--;
+    if (target.hp <= 0) {
+      target.alive = false;
+      burst(target.x, target.y - 20, target.color, 15);
+    }
+    return;
+  }
+  if (boss && Math.hypot(boss.x - player.x, boss.y - (player.y - 24)) < 150) {
+    boss.hp = Math.max(0, boss.hp - 1);
+    boss.flash = 0.16;
+    ui.bossHealth.style.width = `${Math.max(0, boss.hp / boss.maxHp * 100)}%`;
+    burst(boss.x, boss.y - 26, "#ffd88b", 7);
+    if (boss.hp <= 0) defeatBoss();
   }
 }
 
@@ -859,9 +1080,9 @@ function updateHazards(dt) {
     } else {
       wave.radius += 1000 * dt;
       wave.life -= dt;
-      if (!wave.hit && boss && Math.abs(wave.x - boss.x) < wave.radius + 36) {
+      if (!wave.hit && boss && Math.abs(wave.x - boss.x) < Math.min(wave.radius, wave.maxRadius || wave.radius) + 36) {
         wave.hit = true;
-        boss.hp--;
+        boss.hp = Math.max(0, boss.hp - (wave.damage || 1));
         boss.flash = 0.2;
         ui.bossHealth.style.width = `${Math.max(0, boss.hp / boss.maxHp * 100)}%`;
         if (boss.hp <= 0) defeatBoss();
@@ -885,14 +1106,16 @@ function hurtPlayer(amount) {
 
 function collectNearbyNotes() {
   for (const item of collectibles) {
-    if (!item.taken && Math.hypot(item.x - player.x, item.y - (player.y - 25)) < 36) collectNote(item);
+    const range = player.abilities.sight ? 74 : 36;
+    if (!item.taken && Math.hypot(item.x - player.x, item.y - (player.y - 25)) < range) collectNote(item);
   }
 }
 
 function findNearbyObject() {
-  nearbyNpc = npcs.find(person => Math.abs(person.x - player.x) < 70 && Math.abs(person.x - player.x) < 82) || null;
+  const interactionRange = player.abilities.sight ? 96 : 70;
+  nearbyNpc = npcs.find(person => Math.abs(person.x - player.x) < interactionRange) || null;
   if (nearbyNpc) return nearbyNpc;
-  return collectibles.find(item => !item.taken && Math.abs(item.x - player.x) < 62 && Math.abs(item.y - (player.y - 30)) < 100) || null;
+  return collectibles.find(item => !item.taken && Math.abs(item.x - player.x) < (player.abilities.sight ? 98 : 62) && Math.abs(item.y - (player.y - 30)) < 110) || null;
 }
 
 function updateParticles(dt) {
@@ -1130,6 +1353,114 @@ function drawArchitecture(region) {
       ctx.arc(landmark - 180 + i * 180, 400, 90 + i * 15, 0, Math.PI * 2);
       ctx.stroke();
     }
+  } else if (regionIndex === 8) {
+    ctx.fillStyle = "rgba(230,213,181,0.14)";
+    for (let i = 0; i < 9; i++) {
+      const x = landmark - 360 + i * 90;
+      ctx.fillRect(x, 245 + (i % 3) * 28, 54, GROUND - 245);
+      ctx.fillStyle = "rgba(245,219,159,0.3)";
+      ctx.fillRect(x + 13, 270 + (i % 3) * 28, 5, 23);
+      ctx.fillStyle = "rgba(230,213,181,0.14)";
+    }
+  } else if (regionIndex === 9) {
+    ctx.strokeStyle = "rgba(223,205,142,0.3)";
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 8; i++) {
+      const x = landmark - 330 + i * 95;
+      ctx.beginPath();
+      ctx.moveTo(x, GROUND);
+      ctx.quadraticCurveTo(x + 22, 380, x + Math.sin(i) * 20, 310 + (i % 3) * 35);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(163,202,162,0.22)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.ellipse(landmark - 190 + i * 90, 585, 42, 18, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (regionIndex === 10) {
+    ctx.fillStyle = "rgba(221,135,118,0.18)";
+    for (let i = 0; i < 8; i++) {
+      const x = landmark - 390 + i * 105;
+      ctx.beginPath();
+      ctx.moveTo(x, GROUND);
+      ctx.lineTo(x + 30, 245 + (i % 3) * 45);
+      ctx.lineTo(x + 70, GROUND);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (regionIndex === 11) {
+    ctx.strokeStyle = "rgba(233,238,218,0.26)";
+    ctx.lineWidth = 10;
+    for (let i = 0; i < 5; i++) {
+      const x = landmark - 360 + i * 180;
+      ctx.beginPath();
+      ctx.moveTo(x - 70, GROUND);
+      ctx.lineTo(x - 70, 355);
+      ctx.quadraticCurveTo(x, 250 - (i % 2) * 45, x + 70, 355);
+      ctx.lineTo(x + 70, GROUND);
+      ctx.stroke();
+    }
+  } else if (regionIndex === 12) {
+    ctx.strokeStyle = "rgba(213,183,153,0.32)";
+    ctx.lineWidth = 12;
+    for (let i = 0; i < 5; i++) {
+      const x = landmark - 320 + i * 160;
+      ctx.beginPath();
+      ctx.moveTo(x, GROUND);
+      ctx.lineTo(x + Math.sin(i) * 18, 350);
+      ctx.lineTo(x - 45, 295 + (i % 2) * 35);
+      ctx.moveTo(x + Math.sin(i) * 18, 350);
+      ctx.lineTo(x + 54, 280 + (i % 3) * 25);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(198,151,142,0.28)";
+      ctx.beginPath();
+      ctx.arc(x - 45, 295 + (i % 2) * 35, 18, 0, Math.PI * 2);
+      ctx.arc(x + 54, 280 + (i % 3) * 25, 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (regionIndex === 13) {
+    ctx.strokeStyle = "rgba(178,224,225,0.28)";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 7; i++) {
+      ctx.beginPath();
+      ctx.arc(landmark - 320 + i * 100, 370 + (i % 3) * 42, 28 + i % 4 * 8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(173,219,224,0.24)";
+    for (let i = 0; i < 18; i++) {
+      ctx.beginPath();
+      ctx.arc(landmark - 350 + i * 40, 565 - (i % 4) * 48, 3 + i % 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (regionIndex === 14) {
+    ctx.strokeStyle = "rgba(229,212,176,0.3)";
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 4; i++) {
+      const x = landmark - 250 + i * 170;
+      ctx.beginPath();
+      ctx.arc(x, 410, 62, 0, Math.PI * 2);
+      ctx.moveTo(x, 410);
+      ctx.lineTo(x + Math.cos(i * 1.4) * 44, 410 + Math.sin(i * 1.4) * 44);
+      ctx.moveTo(x, 410);
+      ctx.lineTo(x + Math.sin(i + 1) * 28, 410 - Math.cos(i + 1) * 28);
+      ctx.stroke();
+    }
+  } else if (regionIndex === 15) {
+    ctx.fillStyle = "rgba(243,155,113,0.2)";
+    for (let i = 0; i < 6; i++) {
+      const x = landmark - 300 + i * 120;
+      ctx.fillRect(x, 275 + (i % 2) * 45, 28, GROUND - 275);
+      ctx.fillStyle = "rgba(246,205,136,0.22)";
+      ctx.fillRect(x - 8, 265 + (i % 2) * 45, 44, 8);
+      ctx.fillStyle = "rgba(243,155,113,0.2)";
+    }
+    ctx.strokeStyle = "rgba(255,215,145,0.3)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(landmark, 380, 160, Math.PI, 0);
+    ctx.stroke();
   }
 }
 
@@ -1474,6 +1805,184 @@ function drawBoss() {
     ctx.beginPath();
     ctx.moveTo(-18, 8); ctx.quadraticCurveTo(0, 18, 18, 8);
     ctx.stroke();
+  } else if (boss.shape === "prince") {
+    ctx.fillStyle = "#493f44";
+    ctx.beginPath();
+    ctx.moveTo(-44, 37);
+    ctx.lineTo(-34, -26);
+    ctx.lineTo(-22, -45);
+    ctx.lineTo(22, -45);
+    ctx.lineTo(38, -20);
+    ctx.lineTo(48, 37);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#f0e5cf";
+    ctx.beginPath();
+    ctx.arc(0, -31, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = boss.hue;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-17, -48); ctx.lineTo(-7, -67); ctx.lineTo(2, -49);
+    ctx.lineTo(13, -71); ctx.lineTo(22, -46);
+    ctx.stroke();
+    ctx.fillStyle = "#fff0bd";
+    ctx.beginPath();
+    ctx.arc(0, 4, 9 + Math.sin(performance.now() * 0.008) * 2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (boss.shape === "crab") {
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 50, 37, 0, Math.PI, Math.PI * 2);
+    ctx.lineTo(50, 21);
+    ctx.quadraticCurveTo(0, 56, -50, 21);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = boss.hue;
+    ctx.lineWidth = 7;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(side * 28, 16 + i * 5);
+        ctx.lineTo(side * (63 + i * 8), 27 + i * 14);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(side * 38, -9);
+      ctx.lineTo(side * 71, -38);
+      ctx.lineTo(side * 86, -26);
+      ctx.lineTo(side * 78, -8);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#f4e3bf";
+    ctx.beginPath();
+    ctx.arc(-17, -16, 5, 0, Math.PI * 2);
+    ctx.arc(17, -16, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (boss.shape === "wraith") {
+    ctx.beginPath();
+    ctx.moveTo(-36, 36);
+    ctx.bezierCurveTo(-68, -5, -46, -47, -20, -43);
+    ctx.bezierCurveTo(-20, -90, 43, -76, 36, -30);
+    ctx.bezierCurveTo(68, 0, 47, 34, 24, 42);
+    ctx.lineTo(10, 25); ctx.lineTo(-5, 44); ctx.lineTo(-19, 25);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#edf2e8";
+    ctx.beginPath();
+    ctx.arc(-13, -16, 5, 0, Math.PI * 2);
+    ctx.arc(13, -16, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#eff8f1";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 6, 13, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  } else if (boss.shape === "clock") {
+    ctx.beginPath();
+    ctx.arc(0, 0, 47, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#604d3b";
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.strokeStyle = "#f2dfb6";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(-5, -30);
+    ctx.moveTo(0, 0); ctx.lineTo(25, 12);
+    ctx.stroke();
+    ctx.fillStyle = "#493c40";
+    ctx.beginPath();
+    ctx.arc(-16, -9, 4, 0, Math.PI * 2);
+    ctx.arc(16, -9, 4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (boss.shape === "bird") {
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 27, 44, 0, 0, Math.PI * 2);
+    ctx.fill();
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * 13, -3);
+      ctx.quadraticCurveTo(side * 67, -82, side * 99, -39);
+      ctx.quadraticCurveTo(side * 72, 10, side * 15, 23);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#f1dfca";
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(side * (33 + i * 13), -21 + i * 10);
+        ctx.lineTo(side * (71 + i * 8), -42 + i * 13);
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = "#f4e3bf";
+    ctx.beginPath();
+    ctx.arc(-9, -17, 4, 0, Math.PI * 2);
+    ctx.arc(9, -17, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#edc785";
+    ctx.beginPath();
+    ctx.moveTo(0, -8); ctx.lineTo(18, 1); ctx.lineTo(0, 6); ctx.closePath();
+    ctx.fill();
+  } else if (boss.shape === "mirror") {
+    ctx.beginPath();
+    ctx.roundRect(-42, -58, 84, 112, 32);
+    ctx.fill();
+    ctx.strokeStyle = "#e7f2e7";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.fillStyle = "rgba(228,245,236,0.42)";
+    ctx.beginPath();
+    ctx.ellipse(0, -3, 26, 42, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#39464d";
+    ctx.beginPath();
+    ctx.arc(-10, -14, 4, 0, Math.PI * 2);
+    ctx.arc(10, -14, 4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (boss.shape === "serpent") {
+    for (let i = 6; i >= 0; i--) {
+      const x = -i * 23 + Math.sin(performance.now() * 0.003 + i) * 7;
+      const yOffset = Math.sin(i * 0.8) * 12;
+      ctx.beginPath();
+      ctx.ellipse(x, yOffset, 28 - i * 1.5, 19 - i, i * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#f4e3bf";
+    ctx.beginPath();
+    ctx.arc(6, -8, 4, 0, Math.PI * 2);
+    ctx.arc(28, -8, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#eaf1df";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(14, 8); ctx.lineTo(28, 6);
+    ctx.stroke();
+  } else if (boss.shape === "tree") {
+    ctx.fillStyle = "#704c47";
+    ctx.beginPath();
+    ctx.moveTo(-24, 46); ctx.lineTo(-13, -28); ctx.lineTo(14, -28); ctx.lineTo(28, 46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#80554a";
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.moveTo(-8, -8); ctx.lineTo(-60, -48);
+    ctx.moveTo(7, -18); ctx.lineTo(59, -61);
+    ctx.moveTo(0, -30); ctx.lineTo(0, -78);
+    ctx.stroke();
+    ctx.fillStyle = boss.hue;
+    for (const [x, y, r] of [[-60, -52, 23], [-2, -82, 27], [60, -64, 24], [-34, -26, 24], [35, -30, 25]]) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#fff0c1";
+    ctx.beginPath();
+    ctx.arc(-10, -14, 4, 0, Math.PI * 2);
+    ctx.arc(10, -14, 4, 0, Math.PI * 2);
+    ctx.fill();
+
   } else {
     ctx.beginPath();
     ctx.moveTo(-54, 35);
@@ -1600,17 +2109,36 @@ function drawPlayer() {
     ctx.stroke();
   }
   if (player.pulseTime > 0) {
+    const pulseRadius = (player.abilities.deepHush ? 760 : 520) - player.pulseTime * 1000;
     ctx.strokeStyle = "#d8ecda";
     ctx.lineWidth = 2;
     ctx.globalAlpha = player.pulseTime * 1.8;
     ctx.beginPath();
-    ctx.arc(0, 0, 45 + (0.52 - player.pulseTime) * 300, 0, Math.PI * 2);
+    ctx.arc(0, 0, pulseRadius, 0, Math.PI * 2);
     ctx.stroke();
+  }
+  if (player.abilities.orbit) {
+    const angle = performance.now() * 0.003;
+    ctx.fillStyle = "#ffd98e";
+    ctx.shadowColor = "#ffe4a0";
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(Math.cos(angle) * 37, Math.sin(angle) * 19, 5, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.restore();
 }
 
 function drawEffects() {
+  moonBolts.forEach(bolt => {
+    ctx.globalAlpha = clamp(bolt.life * 2, 0, 1);
+    ctx.fillStyle = bolt.hue;
+    ctx.shadowColor = bolt.hue;
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    ctx.ellipse(bolt.x, bolt.y, 13, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
   shockwaves.forEach(wave => {
     ctx.globalAlpha = Math.max(0, wave.life);
     ctx.strokeStyle = wave.color;
@@ -1674,6 +2202,8 @@ function handleKeyDown(event) {
     else if (event.code === "KeyQ") usePulse();
     else if (event.code === "KeyL") useHook();
     else if (event.code === "KeyR") useVeil();
+    else if (event.code === "KeyC") useMoonfire();
+    else if (event.code === "KeyV") useMend();
   }
 }
 
